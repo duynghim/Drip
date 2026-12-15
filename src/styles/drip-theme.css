@@ -46,9 +46,10 @@
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
-/* Dark mode: only the neutral tokens change, hues stay. Unlayered so it beats @theme's :root defaults. */
+/* Dark mode: only the neutral tokens change, hues stay. Unlayered so it beats @theme's :root defaults.
+   Follows the OS unless the user picked a theme in Settings (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
     --color-surface: #0B1020;
     --color-card: #161E38;
@@ -63,4 +64,22 @@
     --color-brand-600: #3A63E0;
     --color-drop-soft: #1B2E4A;
   }
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-surface: #0B1020;
+    --color-card: #161E38;
+    --color-ink: #E8EDFB;
+    --color-ink-soft: #A3AFCC; /* 7.3:1 on card */
+    --color-link: #8FB0FF;
+    --color-line: #26315A;
+    --color-brand-50: #1C2850;
+    --color-brand-100: #26356B;
+    --color-brand-200: #34478A;
+    --color-brand-400: #4F78E8;
+    --color-brand-600: #3A63E0;
+    --color-drop-soft: #1B2E4A;
+  }
+:root[data-theme='light'] {
+  color-scheme: light;
 }

@@ -55,7 +55,10 @@
 
 /* Dark mode: highlight.js ships a light theme only, so flip the block (keeps token hues) */
 @media (prefers-color-scheme: dark) {
-  .card-md pre {
+  :root:not([data-theme='light']) .card-md pre {
     filter: invert(1) hue-rotate(180deg);
   }
+}
+:root[data-theme='dark'] .card-md pre {
+  filter: invert(1) hue-rotate(180deg);
 }
