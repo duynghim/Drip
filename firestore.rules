@@ -2,6 +2,18 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Everything a user owns lives under users/{uid}/... (decks, cards, reviews, settings).
+    // Only that user can read or write it. Per-collection validation comes with the data model.
+    match /users/{uid}/{document=**} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
     }
