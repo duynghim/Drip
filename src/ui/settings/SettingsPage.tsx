@@ -1,4 +1,5 @@
 import { AccountCard } from '../shared/AccountCard'
+import { BackupSection } from './BackupSection'
 import { ReminderSection } from './ReminderSection'
 
 export function SettingsPage() {
@@ -7,6 +8,7 @@ export function SettingsPage() {
       <h1 className="text-3xl font-bold">Cài đặt</h1>
       <AccountCard />
       <ReminderSection />
+      <BackupSection />
     </div>
   )
 }

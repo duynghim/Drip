@@ -5,6 +5,7 @@ import { answersByDay, computeStreak, type DailyEntry } from '../../domain/strea
 import type { Deck } from '../../domain/types'
 import { useDailyRange, useDecks, useStudyCards } from '../data/hooks'
 import { useStudyDay } from '../data/useStudyDay'
+import { isBackupOverdue } from '../shared/backupReminder'
 import { btn } from '../shared/classes'
 import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
 import { ProgressRing } from './DeckProgressRing'
@@ -32,6 +33,12 @@ export function StudyHome() {
           🔥 {streak} ngày
         </p>
       </header>
+
+      {isBackupOverdue() && (
+        <Link to="/settings" className="block rounded-btn bg-hard/20 px-4 py-3 text-sm font-medium">
+          Đã hơn 30 ngày chưa sao lưu. Chạm để xuất file sao lưu.
+        </Link>
+      )}
 
       {decks.status === 'loading' && <p className="text-ink-soft">Đang tải…</p>}
       {decks.status === 'error' && <p className="text-again">Không tải được danh sách deck. Thử tải lại trang.</p>}

@@ -58,7 +58,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
     try {
       // Fresh full read: the table listener is capped and newest-first
       const all = await fetchDeckCards(uid, deck.id)
-      downloadText(cardsToCsv(all), `${safeFileName(deck.name)}.csv`)
+      await downloadText(cardsToCsv(all), `${safeFileName(deck.name)}.csv`)
     } catch (e) {
       console.error('[deck] export failed', e)
       setError('Xuất CSV thất bại, thử lại sau.')
