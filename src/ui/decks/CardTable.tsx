@@ -75,11 +75,11 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
                   type="button"
                   aria-expanded={editing}
                   onClick={() => setEditingId(editing ? null : card.id)}
-                  className={`block w-full rounded-2xl px-2 py-3 text-left hover:bg-surface ${editing ? 'bg-surface' : ''}`}
+                  className={`block w-full rounded-2xl px-2 py-4 text-left hover:bg-surface ${editing ? 'bg-surface' : ''}`}
                 >
                   <span className="line-clamp-2 font-semibold">{plainPreview(card.front)}</span>
-                  <span className="mt-0.5 line-clamp-1 text-sm text-ink-soft">{plainPreview(card.back)}</span>
-                  <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  <span className="mt-1 line-clamp-1 text-sm text-ink-soft">{plainPreview(card.back)}</span>
+                  <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                     <span className={`whitespace-nowrap rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE[s]}`}>{STATUS_LABEL[s]}</span>
                     {due && (
                       <span
