@@ -147,6 +147,24 @@ describe('firestore.rules', () => {
     await assertFails(batch.commit())
   })
 
+  it('validates reminder settings and devices, and keeps meta/notify server-only', async () => {
+    const db = dbAs('alice')
+    const settings = doc(db, 'users/alice/meta/settings')
+    await assertSucceeds(setDoc(settings, { reminderEnabled: true, reminderTimes: ['08:00', '20:30'] }))
+    await assertFails(setDoc(settings, { reminderEnabled: true, reminderTimes: ['25:00'] }))
+    await assertFails(setDoc(settings, { reminderEnabled: true, reminderTimes: ['08:00', '09:00', '10:00'] }))
+    await assertFails(setDoc(settings, { reminderEnabled: 'yes', reminderTimes: ['08:00'] }))
+    await assertFails(setDoc(settings, { reminderEnabled: true, reminderTimes: ['08:00'], extra: 1 }))
+    await assertFails(setDoc(doc(dbAs('bob'), 'users/alice/meta/settings'), { reminderEnabled: true, reminderTimes: ['08:00'] }))
+
+    const device = doc(db, 'users/alice/devices/token-123')
+    await assertSucceeds(setDoc(device, { platform: 'android', updatedAt: now }))
+    await assertFails(setDoc(doc(db, 'users/alice/devices/t2'), { platform: 'ios', updatedAt: now }))
+    await assertSucceeds(deleteDoc(device))
+
+    await assertFails(setDoc(doc(db, 'users/alice/meta/notify'), { lastSent: 'x' }))
+  })
+
   it('closes unknown collections', async () => {
     await assertFails(setDoc(doc(dbAs('alice'), 'users/alice/junk/x'), { a: 1 }))
   })

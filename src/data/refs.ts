@@ -16,3 +16,7 @@ export const cardDoc = (uid: string, cardId: string) => doc(db, 'users', uid, 'c
 export const dailyDocId = (dayKey: string, deckId: string) => `${dayKey}_${deckId}`
 export const dailyDoc = (uid: string, dayKey: string, deckId: string) =>
   doc(db, 'users', uid, 'daily', dailyDocId(dayKey, deckId))
+
+export const settingsDoc = (uid: string) => doc(db, 'users', uid, 'meta', 'settings')
+export const devicesCol = (uid: string) => collection(db, 'users', uid, 'devices')
+export const deviceDoc = (uid: string, token: string) => doc(db, 'users', uid, 'devices', token)

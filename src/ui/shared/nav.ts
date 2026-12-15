@@ -5,4 +5,5 @@ export const NAV: NavItem[] = [
   { to: '/', label: 'Học', icon: '📚', end: true },
   { to: '/decks', label: 'Deck', icon: '🗂️' },
   { to: '/stats', label: 'Thống kê', icon: '📊' },
+  { to: '/settings', label: 'Cài đặt', icon: '⚙️' },
 ]

@@ -5,7 +5,9 @@ import type { Card, DailyCounts, Deck } from '../../domain/types'
 import { watchAllDueCards, watchDeckCards, watchStudyCards } from '../../data/cards'
 import { watchDecks } from '../../data/decks'
 import { getScheduler } from '../../data/schedulerInstance'
+import { watchReminderSettings } from '../../data/settings'
 import { watchDailyCounts, watchDailyRange } from '../../data/study'
+import type { ReminderSettings } from '../../domain/reminder'
 import { useUser } from '../auth/useAuth'
 import { useStudyDay } from './useStudyDay'
 import { useSubscription, type SubscriptionState } from './useSubscription'
@@ -52,6 +54,11 @@ export function useDailyRange(days: number): SubscriptionState<DailyEntry[]> {
   const dayKey = useStudyDay()
   const from = shiftDayKey(dayKey, days - 1)
   return useSubscription(`dailyRange:${uid}:${from}`, (onData, onError) => watchDailyRange(uid, from, onData, onError))
+}
+
+export function useReminderSettings(): SubscriptionState<ReminderSettings> {
+  const { uid } = useUser()
+  return useSubscription(`settings:${uid}`, (onData, onError) => watchReminderSettings(uid, onData, onError))
 }
 
 /** Suspends until the scheduler is built (a few ms, once). Needs a <Suspense> boundary above. */

@@ -1,4 +1,5 @@
 import { signOut } from '../../data/authService'
+import { disablePush } from '../../native/push'
 import { useUser } from '../auth/useAuth'
 
 export function AccountCard() {
@@ -18,7 +19,7 @@ export function AccountCard() {
       </div>
       <button
         type="button"
-        onClick={() => void signOut()}
+        onClick={() => void disablePush(user.uid).then(signOut)}
         className="rounded-btn px-3 py-2 text-sm font-medium text-again hover:bg-again/10"
       >
         Đăng xuất

@@ -20,6 +20,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Reminder pushes: small white icon, brand colour, and the channel the sender targets (created in JS too) -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_drip" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/drip_notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="review" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -32,4 +37,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: runtime permission for showing notifications -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

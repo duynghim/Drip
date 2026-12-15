@@ -1,8 +1,10 @@
 import { Outlet, useMatch } from 'react-router'
+import { PushRegistrar } from './auth/PushRegistrar'
 import { SignInPage } from './auth/SignInPage'
 import { useAuth } from './auth/useAuth'
 import { DesktopShell } from './desktop/DesktopShell'
 import { MobileShell } from './mobile/MobileShell'
+import { Toaster } from './shared/Toaster'
 import { useIsMobile } from './shared/useIsMobile'
 
 export function AppShell() {
@@ -15,8 +17,12 @@ export function AppShell() {
   }
   if (auth.status === 'signedOut') return <SignInPage />
 
-  // The study screen is immersive: no tab bar or sidebar
-  if (studying) return <Outlet />
-
-  return isMobile ? <MobileShell /> : <DesktopShell />
+  return (
+    <>
+      <PushRegistrar />
+      <Toaster />
+      {/* The study screen is immersive: no tab bar or sidebar */}
+      {studying ? <Outlet /> : isMobile ? <MobileShell /> : <DesktopShell />}
+    </>
+  )
 }

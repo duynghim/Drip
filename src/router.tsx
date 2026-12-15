@@ -16,6 +16,7 @@ export const router = createBrowserRouter([
       { path: 'decks', lazy: async () => ({ Component: (await import('./ui/decks/DecksPage')).DecksPage }) },
       { path: 'decks/:deckId', lazy: async () => ({ Component: (await import('./ui/decks/DeckPage')).DeckPage }) },
       { path: 'stats', Component: StatsPage },
+      { path: 'settings', lazy: async () => ({ Component: (await import('./ui/settings/SettingsPage')).SettingsPage }) },
     ],
   },
 ])

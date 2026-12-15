@@ -12,7 +12,7 @@ export default defineConfig({
     include: ['react-markdown', 'remark-gfm', 'remark-breaks', 'papaparse', 'highlight.js/lib/core'],
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'reminder/**/*.test.ts'],
     // Pin the time zone so day-boundary tests behave the same on every machine
     env: { TZ: 'Asia/Ho_Chi_Minh' },
   },
