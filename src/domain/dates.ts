@@ -33,3 +33,9 @@ export function startOfStudyDayOffset(now: Date, offset: number): Date {
 export function endOfStudyDay(now: Date): Date {
   return startOfStudyDayOffset(now, 1)
 }
+
+/** Exclusive end of the study day with this key ('YYYY-MM-DD' from studyDayKey). Pure, unlike endOfStudyDay(new Date()). */
+export function endOfStudyDayKey(dayKey: string): Date {
+  const [y, m, d] = dayKey.split('-').map(Number)
+  return new Date(y, m - 1, d + 1, DAY_ROLLOVER_HOUR)
+}

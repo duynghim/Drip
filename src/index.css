@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/drip-theme.css";
+@import "./styles/card-markdown.css";
 
 @layer base {
   body {

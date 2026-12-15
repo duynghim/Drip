@@ -3,10 +3,12 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.emulator
 *.local
 .firebase/
 firebase-debug.log
 firebase-debug.*.log
+firestore-debug.log
 android/app/google-services.json
 android/.gradle/
 android/build/

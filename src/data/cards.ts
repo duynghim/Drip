@@ -1,6 +1,7 @@
 import {
   deleteDoc,
   doc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
@@ -9,11 +10,14 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { State } from 'ts-fsrs'
+import type { CardDraft } from '../domain/cardDraft'
 import type { Scheduler } from '../domain/scheduler'
 import type { Card } from '../domain/types'
+import { db } from './firebase'
 import { cardDoc, cardsCol } from './refs'
 import { track, type PendingWrite } from './writes'
 
@@ -47,6 +51,58 @@ export function updateCardContent(uid: string, cardId: string, patch: Partial<Ca
 
 export function moveCard(uid: string, cardId: string, deckId: string, now = new Date()) {
   return track(undefined, updateDoc(cardDoc(uid, cardId), { deckId, updatedAt: Timestamp.fromDate(now) }), 'moveCard')
+}
+
+// Firestore caps a batch at 500 writes
+const IMPORT_CHUNK = 500
+
+/**
+ * Bulk create in chunks of 500 writes. All chunks are applied to the local cache right away
+ * (listeners see the cards immediately); `synced` resolves when every chunk reached the server.
+ * Not atomic across chunks: if one is rejected the others still land. Items are assumed
+ * already validated and deduped (planImport).
+ * createdAt is spread by 1 ms per card so "oldest new card first" keeps the input order.
+ */
+export function importCards(
+  uid: string,
+  scheduler: Scheduler,
+  deckId: string,
+  items: readonly CardDraft[],
+  now = new Date(),
+): PendingWrite<number> {
+  const commits: Promise<void>[] = []
+  for (let start = 0; start < items.length; start += IMPORT_CHUNK) {
+    const batch = writeBatch(db)
+    items.slice(start, start + IMPORT_CHUNK).forEach((item, offset) => {
+      const ref = doc(cardsCol(uid))
+      const createdAt = new Date(now.getTime() + start + offset)
+      const card: Card = {
+        id: ref.id,
+        deckId,
+        front: item.front,
+        back: item.back,
+        tags: item.tags,
+        createdAt,
+        updatedAt: createdAt,
+        fsrs: scheduler.newCard(ref.id, createdAt),
+      }
+      batch.set(ref, card)
+    })
+    commits.push(batch.commit())
+  }
+  return track(items.length, Promise.all(commits).then(() => undefined), 'importCards')
+}
+
+/** Front text of every card in a deck, for duplicate detection before an import. One-off read. */
+export async function fetchDeckFronts(uid: string, deckId: string): Promise<string[]> {
+  const snap = await getDocs(query(cardsCol(uid), where('deckId', '==', deckId)))
+  return snap.docs.map((d) => d.data().front)
+}
+
+/** Every card of a deck, oldest first, for CSV export. One-off read. */
+export async function fetchDeckCards(uid: string, deckId: string): Promise<Card[]> {
+  const snap = await getDocs(query(cardsCol(uid), where('deckId', '==', deckId)))
+  return snap.docs.map((d) => d.data()).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
 }
 
 /** Review logs are kept on purpose (like Anki): past stats should not change when a card is deleted. */

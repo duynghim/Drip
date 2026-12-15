@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { endOfStudyDay, localDateKey, startOfStudyDay, studyDayKey } from './dates'
+import { endOfStudyDay, endOfStudyDayKey, localDateKey, startOfStudyDay, studyDayKey } from './dates'
 import { at } from './testUtils'
 
 describe('dates', () => {
@@ -20,5 +20,11 @@ describe('dates', () => {
     expect(startOfStudyDay(lateNight)).toEqual(at(2026, 12, 31, 4))
     expect(endOfStudyDay(lateNight)).toEqual(at(2027, 1, 1, 4))
     expect(startOfStudyDay(at(2027, 1, 1, 2))).toEqual(at(2026, 12, 31, 4))
+  })
+
+  it('endOfStudyDayKey matches endOfStudyDay for the same day, across a month end', () => {
+    const now = at(2026, 12, 31, 22)
+    expect(endOfStudyDayKey(studyDayKey(now))).toEqual(endOfStudyDay(now))
+    expect(endOfStudyDayKey('2026-12-31')).toEqual(at(2027, 1, 1, 4))
   })
 })

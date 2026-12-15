@@ -23,8 +23,9 @@ service cloud.firestore {
       return data()[field] == resource.data[field];
     }
 
+    // existsAfter: the deck may be created in the same batch as its cards (import into a new deck)
     function deckExists(uid, deckId) {
-      return deckId is string && exists(/databases/$(database)/documents/users/$(uid)/decks/$(deckId));
+      return deckId is string && existsAfter(/databases/$(database)/documents/users/$(uid)/decks/$(deckId));
     }
 
     // ts-fsrs state. Only the fields we query or rely on are checked, so a ts-fsrs upgrade that

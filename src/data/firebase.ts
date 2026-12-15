@@ -1,6 +1,7 @@
 import { getApps, initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
+import { connectAuthEmulator, getAuth, GoogleAuthProvider } from 'firebase/auth'
 import {
+  connectFirestoreEmulator,
   getFirestore,
   initializeFirestore,
   persistentLocalCache,
@@ -42,3 +43,11 @@ function createDb(): Firestore {
 }
 
 export const db = createDb()
+
+// Local emulators instead of the real project: `npm run emulators`, then `npm run dev:emu`
+// (loads .env.emulator: demo-* project id + VITE_USE_EMULATORS=true, so nothing reaches production).
+if (env.VITE_USE_EMULATORS === 'true' && !(globalThis as { __dripEmulators?: boolean }).__dripEmulators) {
+  ;(globalThis as { __dripEmulators?: boolean }).__dripEmulators = true // connect only once across HMR
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+}

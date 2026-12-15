@@ -105,6 +105,27 @@ describe('firestore.rules', () => {
     await assertSucceeds(deleteDoc(doc(db, 'users/alice/reviews/r0')))
   })
 
+  it('accepts a full 500-write import batch, including the deck it creates', async () => {
+    const db = dbAs('alice')
+    const batch = writeBatch(db)
+    batch.set(doc(db, 'users/alice/decks/d9'), deckToDoc(deck))
+    for (let i = 0; i < 499; i++) batch.set(doc(db, `users/alice/cards/i${i}`), cardToDoc(makeCard(`i${i}`, 'd9')))
+    await assertSucceeds(batch.commit())
+
+    const second = writeBatch(db)
+    for (let i = 0; i < 500; i++) second.set(doc(db, `users/alice/cards/j${i}`), cardToDoc(makeCard(`j${i}`, 'd9')))
+    await assertSucceeds(second.commit())
+  }, 60_000) // the emulator evaluates 1000 rule runs slowly
+
+  it('rejects cards whose deck is deleted in the same batch', async () => {
+    await seedDeck()
+    const db = dbAs('alice')
+    const batch = writeBatch(db)
+    batch.delete(doc(db, 'users/alice/decks/d1'))
+    batch.set(doc(db, 'users/alice/cards/c1'), cardToDoc(makeCard('c1')))
+    await assertFails(batch.commit())
+  })
+
   it('closes unknown collections', async () => {
     await assertFails(setDoc(doc(dbAs('alice'), 'users/alice/junk/x'), { a: 1 }))
   })

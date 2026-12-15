@@ -6,6 +6,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Deps of the lazy deck pages: pre-bundle them at startup, otherwise the dev server discovers them
+  // on first navigation and reloads the page (losing whatever you were typing)
+  optimizeDeps: {
+    include: ['react-markdown', 'remark-gfm', 'remark-breaks', 'papaparse', 'highlight.js/lib/core'],
+  },
   test: {
     include: ['src/**/*.test.ts'],
     // Pin the time zone so day-boundary tests behave the same on every machine

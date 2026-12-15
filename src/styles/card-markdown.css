@@ -1,0 +1,54 @@
+/* Card content rendered by CardMarkdown. Small, hand-written instead of @tailwindcss/typography. */
+.card-md {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.card-md > * + * {
+  margin-top: 0.6em;
+}
+.card-md ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.card-md ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.card-md a {
+  color: var(--color-brand-700);
+  text-decoration: underline;
+}
+.card-md strong {
+  font-weight: 600;
+}
+.card-md h1,
+.card-md h2,
+.card-md h3 {
+  font-weight: 700;
+}
+.card-md :not(pre) > code {
+  border-radius: 6px;
+  background: var(--color-brand-50);
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+.card-md pre {
+  overflow-x: auto;
+  border-radius: 14px;
+  background: #f6f8fa;
+  padding: 0.8em 1em;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.card-md pre code.hljs {
+  padding: 0;
+  background: transparent;
+}
+.card-md table {
+  border-collapse: collapse;
+}
+.card-md th,
+.card-md td {
+  border: 1px solid var(--color-brand-100);
+  padding: 0.25em 0.6em;
+}
