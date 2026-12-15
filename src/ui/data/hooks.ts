@@ -1,10 +1,11 @@
 import { use } from 'react'
-import { endOfStudyDay } from '../../domain/dates'
+import { endOfStudyDay, shiftDayKey } from '../../domain/dates'
+import type { DailyEntry } from '../../domain/streak'
 import type { Card, DailyCounts, Deck } from '../../domain/types'
 import { watchAllDueCards, watchDeckCards, watchStudyCards } from '../../data/cards'
 import { watchDecks } from '../../data/decks'
 import { getScheduler } from '../../data/schedulerInstance'
-import { watchDailyCounts } from '../../data/study'
+import { watchDailyCounts, watchDailyRange } from '../../data/study'
 import { useUser } from '../auth/useAuth'
 import { useStudyDay } from './useStudyDay'
 import { useSubscription, type SubscriptionState } from './useSubscription'
@@ -43,6 +44,14 @@ export function useDailyCounts(deckId: string | null): SubscriptionState<DailyCo
   const dayKey = useStudyDay()
   const key = deckId ? `daily:${uid}:${dayKey}:${deckId}` : null
   return useSubscription(key, (onData, onError) => watchDailyCounts(uid, dayKey, deckId!, onData, onError))
+}
+
+/** Daily counters of all decks for the last `days` study days (today included). Feeds streak and heatmap. */
+export function useDailyRange(days: number): SubscriptionState<DailyEntry[]> {
+  const { uid } = useUser()
+  const dayKey = useStudyDay()
+  const from = shiftDayKey(dayKey, days - 1)
+  return useSubscription(`dailyRange:${uid}:${from}`, (onData, onError) => watchDailyRange(uid, from, onData, onError))
 }
 
 /** Suspends until the scheduler is built (a few ms, once). Needs a <Suspense> boundary above. */

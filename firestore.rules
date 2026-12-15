@@ -75,7 +75,7 @@ service cloud.firestore {
         && isIntIn(data().fsrs.rating, 1, 4);
     }
 
-    // Doc id is {YYYY-MM-DD}_{deckId}; counters only ever go up
+    // Doc id is {YYYY-MM-DD}_{deckId}; counters go up, or down by at most 1 per write (undo of one answer)
     function isDailyCounts(dailyId) {
       return data().keys().hasOnly(['day', 'deckId', 'newDone', 'reviewDone'])
         && data().keys().hasAll(['day', 'deckId', 'newDone', 'reviewDone'])
@@ -114,8 +114,8 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid);
         allow create: if isOwner(uid) && isDailyCounts(dailyId);
         allow update: if isOwner(uid) && isDailyCounts(dailyId)
-          && data().newDone >= resource.data.newDone
-          && data().reviewDone >= resource.data.reviewDone;
+          && data().newDone >= resource.data.newDone - 1
+          && data().reviewDone >= resource.data.reviewDone - 1;
       }
     }
 

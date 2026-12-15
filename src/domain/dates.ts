@@ -39,3 +39,9 @@ export function endOfStudyDayKey(dayKey: string): Date {
   const [y, m, d] = dayKey.split('-').map(Number)
   return new Date(y, m - 1, d + 1, DAY_ROLLOVER_HOUR)
 }
+
+/** Day key `days` calendar days before `dayKey` (negative = after). Calendar-based, safe across DST. */
+export function shiftDayKey(dayKey: string, days: number): string {
+  const [y, m, d] = dayKey.split('-').map(Number)
+  return localDateKey(new Date(y, m - 1, d - days))
+}

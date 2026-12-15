@@ -85,7 +85,7 @@ describe('firestore.rules', () => {
     await assertFails(setDoc(doc(db, 'users/alice/cards/c4'), badDue))
   })
 
-  it('accepts the answer batch, keeps counters monotonic and logs immutable', async () => {
+  it('accepts the answer batch, lets counters drop by 1 only and keeps logs immutable', async () => {
     await seedDeck()
     const db = dbAs('alice')
     let card = makeCard('c1')
@@ -97,12 +97,33 @@ describe('firestore.rules', () => {
       card = result.card
     }
 
-    await assertFails(updateDoc(doc(db, 'users/alice/daily/2026-12-15_d1'), { newDone: 0 }))
+    // Counters after 3 answers: newDone 1, reviewDone 2. Undo drops one by 1, anything bigger is refused
+    await assertFails(updateDoc(doc(db, 'users/alice/daily/2026-12-15_d1'), { reviewDone: 0 }))
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/daily/2026-12-15_d1'), { reviewDone: 1 }))
     await assertFails(updateDoc(doc(db, 'users/alice/reviews/r0'), { durationMs: 1 }))
     await assertFails(
       setDoc(doc(db, 'users/alice/daily/2026-12-15_other'), { day: '2026-12-15', deckId: 'd1', newDone: 1, reviewDone: 0 }),
     )
     await assertSucceeds(deleteDoc(doc(db, 'users/alice/reviews/r0')))
+  })
+
+  it('accepts the undo batch: card restored, log deleted, counter down by 1', async () => {
+    await seedDeck()
+    const db = dbAs('alice')
+    const before = makeCard('c1')
+    await assertSucceeds(setDoc(doc(db, 'users/alice/cards/c1'), cardToDoc(before)))
+    const answered = answerBatch(db, before, now, 'r1')
+    await assertSucceeds(answered.commit)
+
+    const batch = writeBatch(db)
+    batch.update(doc(db, 'users/alice/cards/c1'), { fsrs: fsrsCardToDoc(before.fsrs) })
+    batch.delete(doc(db, 'users/alice/reviews/r1'))
+    batch.set(
+      doc(db, 'users/alice/daily/2026-12-15_d1'),
+      { day: '2026-12-15', deckId: 'd1', newDone: increment(-1), reviewDone: increment(0) },
+      { merge: true },
+    )
+    await assertSucceeds(batch.commit())
   })
 
   it('accepts a full 500-write import batch, including the deck it creates', async () => {
