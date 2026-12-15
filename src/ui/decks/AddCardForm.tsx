@@ -9,7 +9,8 @@ import { CardFields, type CardFieldValues } from './CardFields'
 
 const EMPTY: CardFieldValues = { front: '', back: '', tags: '' }
 
-export function AddCardForm({ deck, existing }: { deck: Deck; existing: Card[] }) {
+/** `inSheet`: rendered inside a bottom sheet that already has the title and the card chrome. */
+export function AddCardForm({ deck, existing, inSheet = false }: { deck: Deck; existing: Card[]; inSheet?: boolean }) {
   const { uid } = useUser()
   const [values, setValues] = useState(EMPTY)
   const [preview, setPreview] = useState(true)
@@ -37,9 +38,9 @@ export function AddCardForm({ deck, existing }: { deck: Deck; existing: Card[] }
   }
 
   return (
-    <section className="rounded-sheet bg-card p-5 ring-1 ring-line xl:sticky xl:top-8">
-      <div className="mb-4 flex items-center gap-3">
-        <h2 className="mr-auto text-lg font-bold">Thêm thẻ</h2>
+    <section className={inSheet ? '' : 'rounded-sheet bg-card p-5 ring-1 ring-line xl:sticky xl:top-8'}>
+      <div className={`flex items-center gap-3 ${inSheet ? '-mt-14 mb-2 justify-end' : 'mb-4'}`}>
+        {!inSheet && <h2 className="mr-auto text-lg font-bold">Thêm thẻ</h2>}
         <label className="flex min-h-12 items-center gap-2 text-sm text-ink-soft">
           <input type="checkbox" className="size-5 accent-brand-700" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
           Xem trước

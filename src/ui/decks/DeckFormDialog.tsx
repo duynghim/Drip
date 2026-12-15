@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { createDeck, updateDeck } from '../../data/decks'
 import type { Deck } from '../../domain/types'
@@ -18,7 +19,7 @@ interface Props {
 
 export function DeckFormDialog({ open, onClose, deck, onCreated, defaultColor = 1 }: Props) {
   return (
-    <Dialog open={open} onClose={onClose} title={deck ? 'Sửa deck' : 'Deck mới'}>
+    <Dialog open={open} onClose={onClose} title={deck ? 'Sửa bộ thẻ' : 'Bộ thẻ mới'}>
       {/* Remount on open so the form starts from the current deck values */}
       {open && <DeckForm deck={deck} onDone={onClose} onCreated={onCreated} defaultColor={defaultColor} />}
     </Dialog>
@@ -61,7 +62,7 @@ function DeckForm({
     <form onSubmit={submit} className="space-y-4">
       <div>
         <label className={label} htmlFor="deck-name">
-          Tên deck
+          Tên bộ thẻ
         </label>
         <input
           id="deck-name"
@@ -76,16 +77,18 @@ function DeckForm({
 
       <div>
         <span className={label}>Màu</span>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-7 gap-1.5">
           {DECK_COLOR_KEYS.map((key) => (
             <button
               key={key}
               type="button"
-              aria-label={`Màu ${key}`}
+              aria-label={DECK_COLORS[key].name}
               aria-pressed={color === key}
               onClick={() => setColor(key)}
-              className={`size-9 rounded-full ${DECK_COLORS[key].bg} ${color === key ? 'ring-4 ring-brand-200 ring-offset-2' : ''}`}
-            />
+              className={`flex aspect-square w-full max-w-12 items-center justify-center rounded-full text-white ${DECK_COLORS[key].bg} ${color === key ? 'ring-4 ring-brand-200 ring-offset-2 ring-offset-card' : ''}`}
+            >
+              {color === key && <Check size={20} strokeWidth={3} aria-hidden="true" />}
+            </button>
           ))}
         </div>
       </div>
@@ -111,7 +114,7 @@ function DeckForm({
           Hủy
         </button>
         <button type="submit" className={btn.primary} disabled={!valid}>
-          {deck ? 'Lưu' : 'Tạo deck'}
+          {deck ? 'Lưu' : 'Tạo bộ thẻ'}
         </button>
       </div>
     </form>

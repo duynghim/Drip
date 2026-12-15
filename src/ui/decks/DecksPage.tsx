@@ -26,7 +26,7 @@ export function DecksPage() {
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-3xl font-bold">Bộ thẻ</h1>
         <button className={btn.primary} onClick={() => setCreating(true)}>
-          <Plus size={20} aria-hidden="true" /> Deck mới
+          <Plus size={20} aria-hidden="true" /> Tạo mới
         </button>
       </header>
 

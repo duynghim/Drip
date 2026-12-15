@@ -49,7 +49,7 @@ export function CardFields({ idPrefix, values, onChange, onSubmit, onCancel, pre
           value={values.front}
           onChange={(e) => onChange({ ...values, front: e.target.value })}
         />
-        {frontHint && <p className="mt-1 text-sm text-hard">{frontHint}</p>}
+        {frontHint && <p className="mt-1 text-sm text-warn">{frontHint}</p>}
         {preview && values.front.trim() && <PreviewBox text={values.front} />}
       </div>
       <div>

@@ -28,7 +28,7 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
 
   return (
     <div className="rounded-sheet bg-card p-5 ring-1 ring-line">
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-4 flex flex-wrap gap-2">
         <input
           type="search"
           className={`${inlineInput} min-w-48 flex-1`}
@@ -60,15 +60,15 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
       </p>
 
       {cards.length === 0 ? (
-        <p className="py-10 text-center text-ink-soft">Deck trống. Thêm thẻ ở bên cạnh hoặc nhập CSV.</p>
+        <p className="py-10 text-center text-ink-soft">Bộ thẻ trống. Thêm thẻ bằng nút + hoặc nhập CSV.</p>
       ) : (
         <table className="w-full table-fixed text-left text-sm">
           <thead className="text-ink-soft">
             <tr className="border-b border-brand-100">
-              <th className="w-[38%] py-2 pr-3 font-medium">Mặt trước</th>
-              <th className="py-2 pr-3 font-medium">Mặt sau</th>
-              <th className="w-24 py-2 pr-3 font-medium">Trạng thái</th>
-              <th className="w-24 py-2 font-medium">Đến hạn</th>
+              <th className="py-2 pr-3 font-medium sm:w-[38%]">Mặt trước</th>
+              <th className="hidden py-2 pr-3 font-medium sm:table-cell">Mặt sau</th>
+              <th className="w-20 py-2 pr-3 font-medium sm:w-24">Trạng thái</th>
+              <th className="w-16 py-2 font-medium sm:w-24">Đến hạn</th>
             </tr>
           </thead>
           <tbody>
@@ -83,19 +83,21 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
                     onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && setEditingId(editing ? null : card.id)}
                     className={`cursor-pointer border-b border-brand-50 align-top hover:bg-surface ${editing ? 'bg-surface' : ''}`}
                   >
-                    <td className="py-2.5 pr-3">
-                      <p className="truncate font-medium">{plainPreview(card.front)}</p>
+                    <td className="py-3 pr-3">
+                      {/* Phones have no back column: two lines of front + one of back instead */}
+                      <p className="line-clamp-2 font-medium sm:line-clamp-none sm:truncate">{plainPreview(card.front)}</p>
+                      <p className="mt-0.5 truncate text-ink-soft sm:hidden">{plainPreview(card.back)}</p>
                       {card.tags.length > 0 && (
-                        <p className="mt-1 truncate text-xs text-brand-600">{card.tags.map((t) => `#${t}`).join(' ')}</p>
+                        <p className="mt-1 truncate text-xs text-link">{card.tags.map((t) => `#${t}`).join(' ')}</p>
                       )}
                     </td>
-                    <td className="truncate py-2.5 pr-3 text-ink-soft">{plainPreview(card.back)}</td>
-                    <td className="py-2.5 pr-3">
+                    <td className="hidden truncate py-3 pr-3 text-ink-soft sm:table-cell">{plainPreview(card.back)}</td>
+                    <td className="py-3 pr-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[s]}`}>
                         {STATUS_LABEL[s]}
                       </span>
                     </td>
-                    <td className="py-2.5 text-ink-soft">{formatDue(card, now)}</td>
+                    <td className="py-3 text-ink-soft">{formatDue(card, now)}</td>
                   </tr>
                   {editing && (
                     <tr>

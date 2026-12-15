@@ -63,7 +63,7 @@ export function StatsPage() {
         <Tile
           label={`Nhớ (${RETENTION_DAYS} ngày)`}
           value={retention.status === 'ready' && retention.data.trueRetention !== null ? `${Math.round(retention.data.trueRetention * 100)}%` : '–'}
-          unit={retention.status === 'ready' && retention.data.reviewAnswers > 0 ? `${retention.data.reviewAnswers} lượt` : ''}
+          unit={retention.status === 'ready' && retention.data.reviewAnswers > 0 ? `${retention.data.reviewAnswers} lượt` : 'chưa đủ dữ liệu'}
         />
       </dl>
 

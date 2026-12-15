@@ -73,7 +73,7 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
         />
       </label>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <fieldset disabled={!settings.enabled} className="grid gap-3 disabled:opacity-50 sm:grid-cols-2">
         {settings.times.map((time, index) => (
           <div key={index}>
             <label className={label} htmlFor={`reminder-time-${index}`}>
@@ -88,13 +88,13 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
             />
           </div>
         ))}
-      </div>
+      </fieldset>
 
-      {settings.times.length < MAX_REMINDER_TIMES ? (
+      {settings.enabled && settings.times.length < MAX_REMINDER_TIMES ? (
         <button type="button" className="min-h-12 text-sm font-semibold text-link" onClick={() => toggleSecond(true)}>
           + Thêm giờ nhắc thứ hai
         </button>
-      ) : (
+      ) : settings.enabled && (
         <button type="button" className="min-h-12 text-sm font-semibold text-ink-soft" onClick={() => toggleSecond(false)}>
           Bỏ giờ nhắc thứ hai
         </button>

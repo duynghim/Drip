@@ -19,6 +19,7 @@
   --color-ink-soft:   #475569; /* 7.6:1 on white */
   --color-link:       #1D4ED8; /* brand text on surfaces; lighter in dark mode */
   --color-line:       #E3E9F7; /* hairlines and card borders */
+  --color-warn:       #B45309; /* warning text; the 'hard' fill is too dark for text in dark mode */
   --color-surface:    #F3F6FD;
   --color-card:       #FFFFFF;
   --color-night:      #0B1226;
@@ -30,6 +31,11 @@
   --color-hard:  #B45309;
   --color-good:  #047857;
   --color-easy:  #1D4ED8;
+  /* text on the tonal (tinted) grade buttons: >= 4.5:1 on a 12% tint */
+  --color-again-ink: #BE123C;
+  --color-hard-ink:  #92400E;
+  --color-good-ink:  #065F46;
+  --color-easy-ink:  #1E40AF;
 
   /* deck colors: every one takes white text (>= 4.5:1) */
   --color-deck-1: #1D4ED8;
@@ -63,6 +69,11 @@
     --color-brand-400: #4F78E8;
     --color-brand-600: #3A63E0;
     --color-drop-soft: #1B2E4A;
+    --color-warn: #FBBF24;
+    --color-again-ink: #FDA4AF;
+    --color-hard-ink: #FCD34D;
+    --color-good-ink: #6EE7B7;
+    --color-easy-ink: #A5C0FF;
   }
 }
 :root[data-theme='dark'] {
@@ -79,6 +90,11 @@
     --color-brand-400: #4F78E8;
     --color-brand-600: #3A63E0;
     --color-drop-soft: #1B2E4A;
+    --color-warn: #FBBF24;
+    --color-again-ink: #FDA4AF;
+    --color-hard-ink: #FCD34D;
+    --color-good-ink: #6EE7B7;
+    --color-easy-ink: #A5C0FF;
   }
 :root[data-theme='light'] {
   color-scheme: light;

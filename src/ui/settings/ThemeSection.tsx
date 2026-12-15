@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { getTheme, setTheme, type ThemeChoice } from '../shared/theme'
 
 const OPTIONS: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
-  { value: 'system', label: 'Theo máy', icon: Monitor },
+  { value: 'system', label: 'Tự động', icon: Monitor },
   { value: 'light', label: 'Sáng', icon: Sun },
   { value: 'dark', label: 'Tối', icon: Moon },
 ]
@@ -25,7 +25,7 @@ export function ThemeSection() {
               setTheme(value)
               setChoice(value)
             }}
-            className={`flex min-h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-semibold ${
               choice === value ? 'bg-card text-link shadow-sm' : 'text-ink-soft'
             }`}
           >

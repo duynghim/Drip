@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, MoreHorizontal, Pencil, Play, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, Download, MoreHorizontal, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
@@ -11,6 +11,7 @@ import { btn } from '../shared/classes'
 import { DeckBadge } from '../shared/DeckBadge'
 import { Dialog } from '../shared/Dialog'
 import { ErrorState, ListSkeleton } from '../shared/states'
+import { useIsMobile } from '../shared/useIsMobile'
 import { downloadText, safeFileName } from '../shared/download'
 import { AddCardForm } from './AddCardForm'
 import { CardTable } from './CardTable'
@@ -42,7 +43,7 @@ export function DeckPage() {
   return <DeckView key={deck.id} deck={deck} decks={decks.data} />
 }
 
-type DialogName = 'menu' | 'edit' | 'import' | 'delete' | null
+type DialogName = 'menu' | 'add' | 'edit' | 'import' | 'delete' | null
 
 function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const { uid } = useUser()
@@ -52,6 +53,8 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const [busy, setBusy] = useState<'export' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const loaded = cards.status === 'ready' ? cards.data : []
+  // Phones: the card list comes first and adding a card opens a sheet from the FAB. Wider screens keep the form inline.
+  const isMobile = useIsMobile()
 
   async function exportCsv() {
     setBusy('export')
@@ -83,7 +86,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-0">
+    <div className="mx-auto max-w-7xl space-y-5 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-24 md:p-0">
       <header className="flex items-center gap-2">
         <Link to="/decks" className="flex size-12 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100" aria-label="Về danh sách deck">
           <ArrowLeft size={24} aria-hidden="true" />
@@ -94,7 +97,8 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
         <div className="mr-auto min-w-0 pl-1 sm:pl-0">
           <h1 className="truncate text-xl font-bold md:text-2xl">{deck.name}</h1>
           <p className="text-sm text-ink-soft">
-            {cards.status === 'ready' ? `${loaded.length} thẻ` : '…'} · {deck.newPerDay} mới/ngày
+            {cards.status === 'ready' ? `${loaded.length} thẻ` : '…'}
+            <span className="hidden sm:inline"> · {deck.newPerDay} mới/ngày</span>
           </p>
         </div>
         <Link to={`/study/${deck.id}`} className={`${btn.primary} shrink-0`}>
@@ -122,7 +126,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
       {error && <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">{error}</p>}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <AddCardForm deck={deck} existing={loaded} />
+        {!isMobile && <AddCardForm deck={deck} existing={loaded} />}
         <section className="min-w-0">
           {cards.status === 'loading' && <ListSkeleton rows={3} />}
           {cards.status === 'error' && <ErrorState message="Không tải được thẻ." />}
@@ -155,6 +159,21 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
           ))}
         </ul>
       </Dialog>
+      {isMobile && (
+        <>
+          <button
+            type="button"
+            onClick={() => setDialog('add')}
+            className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-lg shadow-brand-700/30 active:bg-brand-800"
+            aria-label="Thêm thẻ"
+          >
+            <Plus size={28} aria-hidden="true" />
+          </button>
+          <Dialog open={dialog === 'add'} onClose={() => setDialog(null)} title="Thêm thẻ">
+            <AddCardForm deck={deck} existing={loaded} inSheet />
+          </Dialog>
+        </>
+      )}
       <DeckFormDialog open={dialog === 'edit'} onClose={() => setDialog(null)} deck={deck} />
       <ImportCsvDialog open={dialog === 'import'} onClose={() => setDialog(null)} deck={deck} />
       <Dialog open={dialog === 'delete'} onClose={() => busy !== 'delete' && setDialog(null)} title="Xóa deck?">

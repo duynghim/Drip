@@ -12,11 +12,13 @@ import { tap } from '../shared/haptics'
 const SWIPE_DISTANCE = 110 // px the card must travel before a release counts as an answer
 const SWIPE_VELOCITY = 600 // px/s: a quick flick also counts
 
+// Outlined, not filled: four solid colour blocks under the card were too heavy to look at every few seconds.
+// Text uses the *-ink shades so it stays >= 4.5:1 in both themes.
 const BUTTONS: Record<Grade, { label: string; cls: string }> = {
-  [Rating.Again]: { label: 'Lại', cls: 'bg-again text-white' },
-  [Rating.Hard]: { label: 'Khó', cls: 'bg-hard text-white' },
-  [Rating.Good]: { label: 'Được', cls: 'bg-good text-white' },
-  [Rating.Easy]: { label: 'Dễ', cls: 'bg-easy text-white' },
+  [Rating.Again]: { label: 'Lại', cls: 'bg-card text-again-ink ring-2 ring-inset ring-again active:bg-again/10' },
+  [Rating.Hard]: { label: 'Khó', cls: 'bg-card text-hard-ink ring-2 ring-inset ring-hard active:bg-hard/10' },
+  [Rating.Good]: { label: 'Được', cls: 'bg-card text-good-ink ring-2 ring-inset ring-good active:bg-good/10' },
+  [Rating.Easy]: { label: 'Dễ', cls: 'bg-card text-easy-ink ring-2 ring-inset ring-easy active:bg-easy/10' },
 }
 
 /** Which way the card leaves the screen for each answer. `custom` of AnimatePresence carries the grade. */
@@ -173,7 +175,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
                   type="button"
                   onClick={() => answer(grade)}
                   aria-label={`${BUTTONS[grade].label}, ${labels[grade]}`}
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 shadow-md shadow-ink/10 active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
+                  className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
                 >
                   <span className="text-base font-bold">{BUTTONS[grade].label}</span>
                   <span className="text-xs font-medium">{labels[grade]}</span>

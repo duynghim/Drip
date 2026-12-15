@@ -11,7 +11,7 @@ export function ForecastChart({ counts, todayKey }: { counts: number[]; todayKey
         {counts.map((count, i) => (
           <div key={i} className="flex h-full flex-1 flex-col justify-end" title={`${addDaysLabel(todayKey, i)}: ${count} thẻ`}>
             <div
-              className={`w-full rounded-t-sm ${i === 0 ? 'bg-again' : 'bg-brand-500'}`}
+              className={`w-full rounded-t-sm ${i === 0 ? 'bg-brand-800' : 'bg-brand-400'}`}
               style={{ height: `${(count / max) * 100}%`, minHeight: count > 0 ? 2 : 0 }}
             />
           </div>

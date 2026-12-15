@@ -63,7 +63,7 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
 
       <div className="flex w-full max-w-sm flex-col gap-2">
         {waitingLabel && onStudyEarly && (
-          <button type="button" className={`${btn.secondary} min-h-14`} onClick={onStudyEarly}>
+          <button type="button" className={`${btn.secondary} min-h-14 ring-1 ring-brand-200`} onClick={onStudyEarly}>
             Học sớm
           </button>
         )}
@@ -78,7 +78,7 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
-      <dd className="text-xl font-bold">{value}</dd>
+      <dd className="whitespace-nowrap text-lg font-bold">{value}</dd>
       <dt className="text-xs text-ink-soft">{label}</dt>
     </div>
   )

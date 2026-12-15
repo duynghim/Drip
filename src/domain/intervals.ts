@@ -13,12 +13,12 @@ function decimal(value: number): string {
  * Months are 30 days and years 365, like Anki: precise enough for a hint.
  */
 export function formatInterval(ms: number): string {
-  if (ms < MINUTE) return '<1 ph'
-  if (ms < HOUR) return `${Math.round(ms / MINUTE)} ph`
+  if (ms < MINUTE) return '<1 phút'
+  if (ms < HOUR) return `${Math.round(ms / MINUTE)} phút`
   if (ms < DAY) return `${Math.round(ms / HOUR)} giờ`
   const days = ms / DAY
   if (days < 30) return `${Math.round(days)} ngày`
-  if (days < 365) return `${decimal(days / 30)} th`
+  if (days < 365) return `${decimal(days / 30)} tháng`
   return `${decimal(days / 365)} năm`
 }
 

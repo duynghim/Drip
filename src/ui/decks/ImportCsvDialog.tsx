@@ -150,7 +150,7 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
             Phân cách: {DELIMITER_NAME[table.delimiter] ?? JSON.stringify(table.delimiter)} · {columns} cột
           </p>
           {table.errors.length > 0 && (
-            <p className="text-sm text-hard">
+            <p className="text-sm text-warn">
               File có chỗ lỗi định dạng ({table.errors.length}), ví dụ: {table.errors[0]}
             </p>
           )}
