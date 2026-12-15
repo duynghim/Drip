@@ -30,3 +30,8 @@ dist-ssr
 .idea
 .DS_Store
 .openidea/
+
+# Android release signing: never commit these
+android/keystore.properties
+*.jks
+*.keystore

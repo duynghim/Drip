@@ -15,7 +15,9 @@
     "emulators": "firebase emulators:start --only auth,firestore --project demo-drip",
     "cap:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "reminder": "tsx reminder/run.ts"
+    "reminder": "tsx reminder/run.ts",
+    "deploy:web": "npm run build && firebase deploy --only hosting",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^9.0.0",
