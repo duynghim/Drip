@@ -1,3 +1,4 @@
+import { Flame, Play } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { buildQueue } from '../../domain/queue'
@@ -20,19 +21,30 @@ export function StudyHome() {
   const dayKey = useStudyDay()
 
   const entries = range.status === 'ready' ? range.data : EMPTY
-  const streak = useMemo(() => computeStreak(answersByDay(entries), dayKey), [entries, dayKey])
+  const byDay = useMemo(() => answersByDay(entries), [entries])
+  const streak = computeStreak(byDay, dayKey)
+  const todayDone = byDay.get(dayKey) ?? 0
 
   return (
     <main className="mx-auto max-w-2xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header className="flex items-center gap-3">
-        <h1 className="mr-auto text-3xl font-bold text-brand-700">Drip 💧</h1>
+        <h1 className="mr-auto text-2xl font-bold text-brand-700">Drip 💧</h1>
+      </header>
+
+      <section className="relative overflow-hidden rounded-card bg-gradient-to-br from-brand-700 to-brand-500 p-6 text-white shadow-xl shadow-brand-700/25">
+        <div aria-hidden="true" className="absolute -right-8 -top-8 size-36 rounded-full bg-white/10" />
+        <p className="text-sm font-medium text-white/80">Hôm nay bạn đã ôn</p>
+        <p className="mt-1 text-5xl font-bold" data-testid="today-count">
+          {todayDone}
+          <span className="ml-2 text-lg font-semibold text-white/80">thẻ</span>
+        </p>
         <p
-          className={`rounded-full px-4 py-2 text-sm font-semibold ${streak > 0 ? 'bg-drop-soft text-brand-700' : 'bg-card text-ink-soft'}`}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-sm font-semibold"
           data-testid="streak"
         >
-          🔥 {streak} ngày
+          <Flame size={16} aria-hidden="true" /> {streak} ngày liên tiếp
         </p>
-      </header>
+      </section>
 
       {isBackupOverdue() && (
         <Link to="/settings" className="block rounded-btn bg-hard/20 px-4 py-3 text-sm font-medium">
@@ -52,7 +64,11 @@ export function StudyHome() {
         </div>
       )}
 
-      {decks.status === 'ready' && (
+      {decks.status === 'ready' && decks.data.length > 0 && (
+        <h2 className="px-1 pt-2 text-lg font-bold">Bộ thẻ của bạn</h2>
+      )}
+
+      {decks.status === 'ready' && decks.data.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2">
           {decks.data.map((deck) => (
             <li key={deck.id}>
@@ -93,17 +109,26 @@ function DeckTile({ deck, entries, dayKey }: { deck: Deck; entries: DailyEntry[]
   return (
     <Link
       to={`/study/${deck.id}`}
-      className={`flex min-h-32 items-center gap-4 rounded-card p-5 text-white shadow-lg shadow-brand-700/10 transition active:scale-[0.98] motion-reduce:transition-none ${color.bg}`}
+      className={`relative flex min-h-44 flex-col justify-between overflow-hidden rounded-card p-5 text-white shadow-lg shadow-brand-900/15 transition active:scale-[0.98] motion-reduce:transition-none ${color.bg}`}
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-lg font-bold">{deck.name}</p>
-        <p className="mt-2 text-sm text-white/90">
-          {remaining === null ? 'Đang tải…' : remaining > 0 ? `${remaining} thẻ cần ôn` : 'Xong hôm nay 🎉'}
-        </p>
+      <div aria-hidden="true" className="absolute -right-6 -top-6 size-28 rounded-full bg-white/15" />
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 truncate text-lg font-bold">{deck.name}</p>
+        <ProgressRing value={total === 0 ? 0 : done / total} size={44} stroke={5}>
+          {''}
+        </ProgressRing>
       </div>
-      <ProgressRing value={total === 0 ? 0 : done / total} size={64}>
-        {remaining === null ? '' : `${done}/${total}`}
-      </ProgressRing>
+      <div className="flex items-end justify-between">
+        <div>
+          <p className="text-5xl font-bold leading-none">{remaining === null ? '–' : remaining}</p>
+          <p className="mt-1 text-sm text-white/85">
+            {remaining === null ? 'Đang tải…' : remaining > 0 ? 'thẻ cần ôn' : `Xong hôm nay · ${done} thẻ`}
+          </p>
+        </div>
+        <span className="flex size-12 items-center justify-center rounded-full bg-white text-ink shadow-md">
+          <Play size={22} fill="currentColor" aria-label="Học" />
+        </span>
+      </div>
     </Link>
   )
 }

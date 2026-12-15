@@ -35,6 +35,7 @@ const reducedVariants: Variants = {
 }
 
 interface Props {
+  accent: { bg: string; text: string } // deck colour classes
   card: Card
   scheduler: Scheduler
   onAnswer: (grade: Grade, durationMs: number) => void
@@ -45,7 +46,7 @@ interface Props {
  * Only the current card and an empty "next card" shape are mounted, so 3D transforms stay cheap.
  * Remount it (key) for every new card so flip state and the timer reset.
  */
-export function StudyCard({ card, scheduler, onAnswer }: Props) {
+export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
   const reduceMotion = useReducedMotion() ?? false
   const [flipped, setFlipped] = useState(false)
   const [shownAt] = useState(Date.now)
@@ -110,7 +111,7 @@ export function StudyCard({ card, scheduler, onAnswer }: Props) {
 
   return (
     <>
-      <div className="relative min-h-0 flex-1 [perspective:1400px]">
+      <div className="relative mx-3 min-h-0 flex-1 [perspective:1400px]">
         {/* Empty shape of the next card peeking from behind: costs nothing to render */}
         <div aria-hidden="true" className="absolute inset-x-3 inset-y-2 translate-y-2 scale-[0.97] rounded-card bg-card/70 shadow-md shadow-brand-700/5" />
 
@@ -133,13 +134,15 @@ export function StudyCard({ card, scheduler, onAnswer }: Props) {
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 24 }}
           >
-            <Face hidden={flipped} testId="card-front">
-              <CardMarkdown text={card.front} className="text-xl" />
-              {!flipped && <p className="absolute bottom-4 left-0 right-0 text-center text-sm text-ink-soft">Chạm để lật thẻ</p>}
+            <Face accent={accent} label="Câu hỏi" hidden={flipped} testId="card-front">
+              <div className="my-auto text-center">
+                <CardMarkdown text={card.front} className="text-2xl font-semibold leading-snug" />
+              </div>
+              {!flipped && <p className="pt-4 text-center text-sm text-ink-soft">Chạm để lật thẻ</p>}
             </Face>
-            <Face back hidden={!flipped} testId="card-back">
+            <Face back accent={accent} label="Đáp án" hidden={!flipped} testId="card-back">
               <p className="mb-3 line-clamp-2 text-sm text-ink-soft">{card.front.replace(/[#*`>_-]/g, '')}</p>
-              <div className="mb-4 h-px bg-brand-100" />
+              <div className={`mb-4 h-0.5 w-10 rounded-full ${accent.bg}`} />
               <CardMarkdown text={card.back} className="text-lg" />
             </Face>
           </motion.div>
@@ -189,16 +192,34 @@ export function StudyCard({ card, scheduler, onAnswer }: Props) {
   )
 }
 
-function Face({ children, back = false, hidden, testId }: { children: React.ReactNode; back?: boolean; hidden: boolean; testId: string }) {
+function Face({
+  children,
+  accent,
+  label,
+  back = false,
+  hidden,
+  testId,
+}: {
+  children: React.ReactNode
+  accent: { bg: string; text: string }
+  label: string
+  back?: boolean
+  hidden: boolean
+  testId: string
+}) {
   return (
     <div
       data-testid={testId}
       aria-hidden={hidden}
-      className={`absolute inset-0 overflow-y-auto rounded-card bg-card p-6 shadow-lg shadow-brand-700/10 [backface-visibility:hidden] ${
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-card bg-card shadow-xl shadow-brand-900/15 ring-1 ring-brand-900/5 [backface-visibility:hidden] ${
         back ? '[transform:rotateY(180deg)]' : ''
       }`}
     >
-      <div className="flex min-h-full flex-col justify-center">{children}</div>
+      <div className={`h-2 shrink-0 ${accent.bg}`} />
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6">
+        <p className={`mb-4 text-xs font-bold uppercase tracking-widest ${accent.text}`}>{label}</p>
+        {children}
+      </div>
     </div>
   )
 }

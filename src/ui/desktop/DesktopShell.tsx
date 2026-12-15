@@ -23,7 +23,7 @@ export function DesktopShell() {
                     transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
                   />
                 )}
-                <span className="text-lg">{item.icon}</span>
+                <item.icon className={isActive ? 'text-brand-700' : 'text-ink-soft'} size={20} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
                 <span className={isActive ? 'text-brand-700' : 'text-ink-soft'}>{item.label}</span>
               </>
             )}

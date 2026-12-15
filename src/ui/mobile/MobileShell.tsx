@@ -24,7 +24,7 @@ export function MobileShell() {
                         transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
                       />
                     )}
-                    <span className="text-xl">{item.icon}</span>
+                    <item.icon className={isActive ? 'text-brand-700' : 'text-ink-soft'} size={24} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
                     <span className={isActive ? 'text-brand-700' : 'text-ink-soft'}>{item.label}</span>
                   </>
                 )}

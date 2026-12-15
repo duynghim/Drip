@@ -130,7 +130,7 @@ export function StudySession({ deck }: { deck: Deck }) {
           {/* Only the current card is mounted; the key resets flip state and timer for every new card or review */}
           <AnimatePresence mode="popLayout" custom={exitGrade} initial={false}>
             <motion.div key={`${current.id}:${slot}`} className="flex min-h-0 flex-1 flex-col">
-              <StudyCard card={current} scheduler={scheduler} onAnswer={handleAnswer} />
+              <StudyCard accent={accent} card={current} scheduler={scheduler} onAnswer={handleAnswer} />
             </motion.div>
           </AnimatePresence>
         </>
