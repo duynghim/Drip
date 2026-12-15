@@ -27,7 +27,7 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
   const visible = filtered.slice(0, shown)
 
   return (
-    <div className="rounded-card bg-card p-5 shadow-sm">
+    <div className="rounded-sheet bg-card p-5 ring-1 ring-line">
       <div className="mb-4 flex flex-wrap gap-3">
         <input
           type="search"

@@ -66,7 +66,7 @@ export function BackupSection() {
   }
 
   return (
-    <section className="space-y-4 rounded-card bg-card p-5">
+    <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
       <h2 className="text-lg font-bold">Sao lưu</h2>
       <p className="text-sm text-ink-soft">
         {last ? `Lần sao lưu gần nhất: ${last.toLocaleDateString('vi-VN')}.` : 'Chưa sao lưu lần nào.'} Nên xuất file mỗi tháng và cất ở chỗ khác.
@@ -81,7 +81,7 @@ export function BackupSection() {
           <input
             type="file"
             accept="application/json,.json"
-            className="block w-full text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-700"
+            className="block w-full text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-link"
             onChange={(e) => void pickFile(e.target.files?.[0])}
           />
         )}
@@ -116,10 +116,10 @@ export function BackupSection() {
             Đang khôi phục… {restore.progress.done}/{restore.progress.total}. Giữ app mở và có mạng.
           </p>
         )}
-        {restore.phase === 'done' && <p className="text-sm font-medium text-brand-700">Khôi phục xong.</p>}
+        {restore.phase === 'done' && <p className="text-sm font-medium text-link">Khôi phục xong.</p>}
       </div>
 
-      {message && <p className="text-sm font-medium text-brand-700">{message}</p>}
+      {message && <p className="text-sm font-medium text-link">{message}</p>}
       {error && <p className="text-sm text-again">{error}</p>}
     </section>
   )

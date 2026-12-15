@@ -1,4 +1,5 @@
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo, type Variants } from 'motion/react'
+import { RotateCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Rating } from 'ts-fsrs'
 import { formatInterval } from '../../domain/intervals'
@@ -13,9 +14,9 @@ const SWIPE_VELOCITY = 600 // px/s: a quick flick also counts
 
 const BUTTONS: Record<Grade, { label: string; cls: string }> = {
   [Rating.Again]: { label: 'Lại', cls: 'bg-again text-white' },
-  [Rating.Hard]: { label: 'Khó', cls: 'bg-hard text-ink' },
+  [Rating.Hard]: { label: 'Khó', cls: 'bg-hard text-white' },
   [Rating.Good]: { label: 'Được', cls: 'bg-good text-white' },
-  [Rating.Easy]: { label: 'Dễ', cls: 'bg-easy text-ink' },
+  [Rating.Easy]: { label: 'Dễ', cls: 'bg-easy text-white' },
 }
 
 /** Which way the card leaves the screen for each answer. `custom` of AnimatePresence carries the grade. */
@@ -111,9 +112,9 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
 
   return (
     <>
-      <div className="relative mx-3 min-h-0 flex-1 [perspective:1400px]">
+      <div className="relative mx-4 min-h-0 flex-1 [perspective:1400px]">
         {/* Empty shape of the next card peeking from behind: costs nothing to render */}
-        <div aria-hidden="true" className="absolute inset-x-3 inset-y-2 translate-y-2 scale-[0.97] rounded-card bg-card/70 shadow-md shadow-brand-700/5" />
+        <div aria-hidden="true" className="absolute inset-x-4 inset-y-2 translate-y-2.5 scale-[0.96] rounded-sheet bg-card/60" />
 
         <motion.div
           className="absolute inset-0"
@@ -138,29 +139,33 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
               <div className="my-auto text-center">
                 <CardMarkdown text={card.front} className="text-2xl font-semibold leading-snug" />
               </div>
-              {!flipped && <p className="pt-4 text-center text-sm text-ink-soft">Chạm để lật thẻ</p>}
+              {!flipped && (
+                <p className="flex items-center justify-center gap-1.5 pt-4 text-center text-sm text-ink-soft">
+                  <RotateCw size={14} aria-hidden="true" /> Chạm để lật thẻ
+                </p>
+              )}
             </Face>
             <Face back accent={accent} label="Đáp án" hidden={!flipped} testId="card-back">
               <p className="mb-3 line-clamp-2 text-sm text-ink-soft">{card.front.replace(/[#*`>_-]/g, '')}</p>
-              <div className={`mb-4 h-0.5 w-10 rounded-full ${accent.bg}`} />
+              <div className={`mb-5 h-1 w-10 rounded-full ${accent.bg}`} />
               <CardMarkdown text={card.back} className="text-lg" />
             </Face>
           </motion.div>
 
           {/* Swipe feedback: red on the left edge, blue on the right edge */}
-          <motion.div aria-hidden="true" style={{ opacity: againGlow }} className="pointer-events-none absolute inset-0 rounded-card ring-8 ring-inset ring-again/70" />
-          <motion.div aria-hidden="true" style={{ opacity: goodGlow }} className="pointer-events-none absolute inset-0 rounded-card ring-8 ring-inset ring-good/70" />
+          <motion.div aria-hidden="true" style={{ opacity: againGlow }} className="pointer-events-none absolute inset-0 rounded-sheet ring-8 ring-inset ring-again/70" />
+          <motion.div aria-hidden="true" style={{ opacity: goodGlow }} className="pointer-events-none absolute inset-0 rounded-sheet ring-8 ring-inset ring-good/70" />
         </motion.div>
       </div>
 
-      <div className="px-4 pt-4">
+      <div className="px-4 pt-5">
         <AnimatePresence mode="wait" initial={false}>
           {flipped ? (
             <motion.div
               key="grades"
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="grid grid-cols-4 gap-2"
+              className="grid grid-cols-4 gap-2.5"
             >
               {GRADES.map((grade, i) => (
                 <button
@@ -168,10 +173,10 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
                   type="button"
                   onClick={() => answer(grade)}
                   aria-label={`${BUTTONS[grade].label}, ${labels[grade]}`}
-                  className={`flex min-h-16 flex-col items-center justify-center rounded-btn px-1 py-2 active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
+                  className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 shadow-md shadow-ink/10 active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
                 >
-                  <span className="font-semibold">{BUTTONS[grade].label}</span>
-                  <span className="text-xs opacity-85">{labels[grade]}</span>
+                  <span className="text-base font-bold">{BUTTONS[grade].label}</span>
+                  <span className="text-xs font-medium">{labels[grade]}</span>
                   <span className="sr-only">phím {i + 1}</span>
                 </button>
               ))}
@@ -181,7 +186,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
               key="show"
               type="button"
               onClick={flip}
-              className="min-h-14 w-full rounded-btn bg-brand-700 font-semibold text-white active:bg-brand-800"
+              className="min-h-[72px] w-full rounded-2xl bg-brand-700 text-lg font-bold text-white shadow-lg shadow-brand-700/25 active:bg-brand-800"
             >
               Hiện đáp án
             </motion.button>
@@ -211,13 +216,12 @@ function Face({
     <div
       data-testid={testId}
       aria-hidden={hidden}
-      className={`absolute inset-0 flex flex-col overflow-hidden rounded-card bg-card shadow-xl shadow-brand-900/15 ring-1 ring-brand-900/5 [backface-visibility:hidden] ${
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-sheet bg-card shadow-xl shadow-brand-900/10 ring-1 ring-line [backface-visibility:hidden] ${
         back ? '[transform:rotateY(180deg)]' : ''
       }`}
     >
-      <div className={`h-2 shrink-0 ${accent.bg}`} />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6">
-        <p className={`mb-4 text-xs font-bold uppercase tracking-widest ${accent.text}`}>{label}</p>
+        <p className={`mb-5 w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white ${accent.bg}`}>{label}</p>
         {children}
       </div>
     </div>

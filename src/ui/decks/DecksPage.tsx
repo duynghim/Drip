@@ -1,8 +1,10 @@
+import { ChevronRight, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAllDueCards, useDecks } from '../data/hooks'
 import { btn } from '../shared/classes'
-import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
+import { DeckBadge } from '../shared/DeckBadge'
+import { EmptyState, ErrorState, ListSkeleton } from '../shared/states'
 import { DeckFormDialog } from './DeckFormDialog'
 
 export function DecksPage() {
@@ -20,37 +22,38 @@ export function DecksPage() {
   const deckCount = decks.status === 'ready' ? decks.data.length : 0
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 md:p-0">
+    <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-3xl font-bold">Bộ thẻ</h1>
         <button className={btn.primary} onClick={() => setCreating(true)}>
-          + Deck mới
+          <Plus size={20} aria-hidden="true" /> Deck mới
         </button>
       </header>
 
-      {decks.status === 'loading' && <p className="text-ink-soft">Đang tải…</p>}
-      {decks.status === 'error' && <p className="text-again">Không tải được danh sách deck. Thử tải lại trang.</p>}
+      {decks.status === 'loading' && <ListSkeleton />}
+      {decks.status === 'error' && <ErrorState message="Không tải được danh sách deck." />}
       {decks.status === 'ready' && decks.data.length === 0 && (
-        <div className="rounded-card bg-card p-8 text-center text-ink-soft">
-          Chưa có deck nào. Tạo deck mới rồi thêm thẻ hoặc nhập CSV.
-        </div>
+        <EmptyState title="Chưa có bộ thẻ nào">Tạo deck mới rồi thêm thẻ hoặc nhập CSV.</EmptyState>
       )}
 
       {decks.status === 'ready' && decks.data.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {decks.data.map((deck) => {
-            const color = DECK_COLORS[deck.color as DeckColor] ?? DECK_COLORS[1]
             const dueCount = dueByDeck.get(deck.id) ?? 0
             return (
               <li key={deck.id}>
                 <Link
                   to={`/decks/${deck.id}`}
-                  className={`block rounded-card p-5 text-white shadow-lg shadow-brand-700/10 transition hover:-translate-y-0.5 hover:shadow-xl ${color.bg}`}
+                  className="flex min-h-20 items-center gap-4 rounded-sheet bg-card p-4 shadow-sm shadow-brand-900/5 ring-1 ring-line transition active:scale-[0.98] motion-reduce:transition-none"
                 >
-                  <p className="truncate text-lg font-bold">{deck.name}</p>
-                  <p className="mt-6 text-sm text-white/85">
-                    {dueCount > 0 ? `${dueCount} thẻ đến hạn` : 'Không có thẻ đến hạn'} · {deck.newPerDay} mới/ngày
-                  </p>
+                  <DeckBadge color={deck.color} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-base font-bold">{deck.name}</p>
+                    <p className="mt-0.5 text-sm text-ink-soft">
+                      {dueCount > 0 ? `${dueCount} thẻ đến hạn` : 'Không có thẻ đến hạn'}
+                    </p>
+                  </div>
+                  <ChevronRight className="shrink-0 text-ink-soft" size={22} aria-hidden="true" />
                 </Link>
               </li>
             )

@@ -15,7 +15,7 @@
   padding-left: 1.4em;
 }
 .card-md a {
-  color: var(--color-brand-700);
+  color: var(--color-link);
   text-decoration: underline;
 }
 .card-md strong {
@@ -51,4 +51,11 @@
 .card-md td {
   border: 1px solid var(--color-brand-100);
   padding: 0.25em 0.6em;
+}
+
+/* Dark mode: highlight.js ships a light theme only, so flip the block (keeps token hues) */
+@media (prefers-color-scheme: dark) {
+  .card-md pre {
+    filter: invert(1) hue-rotate(180deg);
+  }
 }

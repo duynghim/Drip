@@ -6,7 +6,7 @@ export function AccountCard() {
   const user = useUser()
 
   return (
-    <div className="flex items-center gap-3 rounded-card bg-card p-4">
+    <div className="flex items-center gap-3 rounded-sheet bg-card p-4 ring-1 ring-line">
       {user.photoUrl ? (
         // Google avatars can 403 when a referrer is sent
         <img src={user.photoUrl} alt="" referrerPolicy="no-referrer" className="size-10 rounded-full" />
@@ -20,7 +20,7 @@ export function AccountCard() {
       <button
         type="button"
         onClick={() => void disablePush(user.uid).then(signOut)}
-        className="rounded-btn px-3 py-2 text-sm font-medium text-again hover:bg-again/10"
+        className="inline-flex min-h-12 items-center rounded-btn px-3 text-sm font-semibold text-again hover:bg-again/10"
       >
         Đăng xuất
       </button>

@@ -1,3 +1,4 @@
+import { Undo2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -10,6 +11,7 @@ import { useUser } from '../auth/useAuth'
 import { useDailyCounts, useScheduler, useStudyCards } from '../data/hooks'
 import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
 import { tap } from '../shared/haptics'
+import { ErrorState, Skeleton } from '../shared/states'
 import { DoneScreen } from './DoneScreen'
 import { StudyCard } from './StudyCard'
 import { useNow } from './useNow'
@@ -96,14 +98,14 @@ export function StudySession({ deck }: { deck: Deck }) {
   const waitMs = queue?.nextLearningAt ? Math.max(0, queue.nextLearningAt.getTime() - now.getTime() - aheadMs) : 0
 
   return (
-    <div className="mx-auto flex h-dvh max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="mx-auto flex h-dvh max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-2 px-2 py-2">
-        <Link to="/" aria-label="Thoát" className="flex size-12 items-center justify-center rounded-full text-2xl text-ink-soft hover:bg-brand-50">
-          ✕
+        <Link to="/" aria-label="Thoát" className="flex size-12 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100">
+          <X size={26} aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-center text-sm font-semibold text-ink-soft">{deck.name}</p>
-          <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-drop-soft" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <p className="truncate text-center text-sm font-semibold">{deck.name}</p>
+          <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${accent.bg}`} style={{ width: `${progress * 100}%` }} />
           </div>
         </div>
@@ -112,19 +114,19 @@ export function StudySession({ deck }: { deck: Deck }) {
           onClick={handleUndo}
           disabled={undoCount === 0}
           aria-label="Hoàn tác"
-          className="flex size-12 items-center justify-center rounded-full text-2xl text-ink-soft hover:bg-brand-50 disabled:opacity-30"
+          className="flex size-12 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100 disabled:opacity-40"
         >
-          ↶
+          <Undo2 size={24} aria-hidden="true" />
         </button>
       </header>
 
       {cards.status === 'error' || counts.status === 'error' ? (
-        <p className="m-6 text-center text-again">Không tải được thẻ. Thử tải lại trang.</p>
+        <div className="m-4"><ErrorState message="Không tải được thẻ." /></div>
       ) : !queue ? (
-        <p className="m-6 text-center text-ink-soft">Đang tải…</p>
+        <div className="m-4 flex-1"><Skeleton className="h-full min-h-64 rounded-sheet" /></div>
       ) : current ? (
         <>
-          <p className="px-6 pb-2 text-center text-xs text-ink-soft" data-testid="remaining">
+          <p className="px-6 py-2 text-center text-sm font-medium text-ink-soft" data-testid="remaining">
             Còn {Math.max(remaining, 1)} thẻ
           </p>
           {/* Only the current card is mounted; the key resets flip state and timer for every new card or review */}

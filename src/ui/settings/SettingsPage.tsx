@@ -4,7 +4,7 @@ import { ReminderSection } from './ReminderSection'
 
 export function SettingsPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
+    <div className="mx-auto max-w-2xl space-y-4 p-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <h1 className="text-3xl font-bold">Cài đặt</h1>
       <AccountCard />
       <ReminderSection />

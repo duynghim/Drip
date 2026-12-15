@@ -9,7 +9,7 @@ export const STATUS_LABEL: Record<CardStatus, string> = {
 }
 
 export const STATUS_BADGE: Record<CardStatus, string> = {
-  new: 'bg-drop-soft text-brand-700',
+  new: 'bg-drop-soft text-link',
   learning: 'bg-hard/15 text-hard',
   review: 'bg-easy/15 text-easy',
   relearning: 'bg-again/10 text-again',

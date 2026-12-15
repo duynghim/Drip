@@ -9,6 +9,7 @@ import { useDailyRange } from '../data/hooks'
 import { useStudyDay } from '../data/useStudyDay'
 import { ForecastChart } from './ForecastChart'
 import { Heatmap } from './Heatmap'
+import { Skeleton } from '../shared/states'
 
 const FORECAST_DAYS = 30
 const RETENTION_DAYS = 30
@@ -66,19 +67,19 @@ export function StatsPage() {
         />
       </dl>
 
-      <section className="space-y-3 rounded-card bg-card p-5">
+      <section className="space-y-3 rounded-sheet bg-card p-5 ring-1 ring-line">
         <h2 className="text-lg font-bold">Lịch sử ôn</h2>
-        {range.status === 'loading' ? <p className="text-ink-soft">Đang tải…</p> : <Heatmap counts={counts} todayKey={dayKey} />}
+        {range.status === 'loading' ? <Skeleton className="h-28" /> : <Heatmap counts={counts} todayKey={dayKey} />}
       </section>
 
-      <section className="space-y-3 rounded-card bg-card p-5">
+      <section className="space-y-3 rounded-sheet bg-card p-5 ring-1 ring-line">
         <h2 className="text-lg font-bold">Dự báo {FORECAST_DAYS} ngày</h2>
-        {due.status === 'loading' && <p className="text-ink-soft">Đang tải…</p>}
+        {due.status === 'loading' && <Skeleton className="h-32" />}
         {due.status === 'error' && <p className="text-again">Không tải được dự báo.</p>}
         {due.status === 'ready' && <ForecastChart counts={due.data} todayKey={dayKey} />}
       </section>
 
-      <p className="text-xs text-ink-soft">
+      <p className="text-sm text-ink-soft">
         "Nhớ" là tỉ lệ bấm khác "Lại" trên các thẻ đã thuộc (không tính bước học đầu), mục tiêu của thuật toán là 90%.
       </p>
     </div>
@@ -87,10 +88,10 @@ export function StatsPage() {
 
 function Tile({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <div className="rounded-btn bg-card p-4">
-      <dt className="text-xs text-ink-soft">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold text-brand-700">{value}</dd>
-      <dd className="text-xs text-ink-soft">{unit || ' '}</dd>
+    <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+      <dt className="text-sm text-ink-soft">{label}</dt>
+      <dd className="mt-1 text-3xl font-bold text-link">{value}</dd>
+      <dd className="text-sm text-ink-soft">{unit || ' '}</dd>
     </div>
   )
 }

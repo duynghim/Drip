@@ -37,11 +37,11 @@ export function AddCardForm({ deck, existing }: { deck: Deck; existing: Card[] }
   }
 
   return (
-    <section className="rounded-card bg-card p-5 shadow-sm xl:sticky xl:top-8">
+    <section className="rounded-sheet bg-card p-5 ring-1 ring-line xl:sticky xl:top-8">
       <div className="mb-4 flex items-center gap-3">
         <h2 className="mr-auto text-lg font-bold">Thêm thẻ</h2>
-        <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
+        <label className="flex min-h-12 items-center gap-2 text-sm text-ink-soft">
+          <input type="checkbox" className="size-5 accent-brand-700" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
           Xem trước
         </label>
       </div>
@@ -60,12 +60,13 @@ export function AddCardForm({ deck, existing }: { deck: Deck; existing: Card[] }
           frontRef={frontRef}
           frontHint={duplicate ? 'Deck đã có thẻ với mặt trước này.' : null}
         />
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="submit" className={btn.primary} disabled={!draft || saving}>
             Lưu thẻ
           </button>
           <span className="text-sm text-ink-soft">
-            Ctrl+Enter để lưu và thêm tiếp{added > 0 ? ` · đã thêm ${added}` : ''}
+            <span className="hidden sm:inline">Ctrl+Enter để lưu và thêm tiếp</span>
+            {added > 0 ? <span className="sm:before:content-['_·_']">đã thêm {added}</span> : null}
           </span>
         </div>
         <p className="mt-3 text-xs text-ink-soft">

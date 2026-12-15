@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { buildHeatmap } from '../../domain/stats'
 
 // Fixed class names so Tailwind sees them. Level 0 is an empty day.
-const LEVEL_CLASS = ['bg-brand-50', 'bg-brand-200', 'bg-brand-400', 'bg-brand-600', 'bg-brand-800'] as const
+const LEVEL_CLASS = ['bg-brand-100', 'bg-brand-200', 'bg-brand-400', 'bg-brand-600', 'bg-brand-800'] as const
 
 export function Heatmap({ counts, todayKey, weeks = 20 }: { counts: ReadonlyMap<string, number>; todayKey: string; weeks?: number }) {
   const { cells } = useMemo(() => buildHeatmap(counts, todayKey, weeks), [counts, todayKey, weeks])
@@ -23,7 +23,7 @@ export function Heatmap({ counts, todayKey, weeks = 20 }: { counts: ReadonlyMap<
               <div
                 key={cell.day}
                 title={cell.future ? undefined : `${cell.day}: ${cell.count} lượt`}
-                className={`size-3.5 rounded-[4px] ${cell.future ? 'bg-transparent' : LEVEL_CLASS[cell.level]}`}
+                className={`size-4 rounded-[5px] ${cell.future ? 'bg-transparent' : LEVEL_CLASS[cell.level]}`}
               />
             ))}
           </div>

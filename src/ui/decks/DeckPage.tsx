@@ -1,3 +1,4 @@
+import { ArrowLeft, Download, MoreHorizontal, Pencil, Play, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
@@ -7,8 +8,9 @@ import type { Deck } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
 import { useDeckCards, useDecks } from '../data/hooks'
 import { btn } from '../shared/classes'
-import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
+import { DeckBadge } from '../shared/DeckBadge'
 import { Dialog } from '../shared/Dialog'
+import { ErrorState, ListSkeleton } from '../shared/states'
 import { downloadText, safeFileName } from '../shared/download'
 import { AddCardForm } from './AddCardForm'
 import { CardTable } from './CardTable'
@@ -22,15 +24,15 @@ export function DeckPage() {
   const { deckId } = useParams()
   const decks = useDecks()
 
-  if (decks.status === 'loading') return <p className="p-6 text-ink-soft">Đang tải…</p>
-  if (decks.status === 'error') return <p className="p-6 text-again">Không tải được deck.</p>
+  if (decks.status === 'loading') return <div className="p-5"><ListSkeleton rows={2} /></div>
+  if (decks.status === 'error') return <div className="p-5"><ErrorState message="Không tải được deck." /></div>
 
   const deck = decks.data.find((d) => d.id === deckId)
   if (!deck) {
     return (
       <div className="space-y-3 p-6">
         <p>Không tìm thấy deck này, có thể đã bị xóa.</p>
-        <Link to="/decks" className="font-medium text-brand-700 underline">
+        <Link to="/decks" className="font-medium text-link underline">
           Về danh sách deck
         </Link>
       </div>
@@ -40,7 +42,7 @@ export function DeckPage() {
   return <DeckView key={deck.id} deck={deck} decks={decks.data} />
 }
 
-type DialogName = 'edit' | 'import' | 'delete' | null
+type DialogName = 'menu' | 'edit' | 'import' | 'delete' | null
 
 function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const { uid } = useUser()
@@ -49,7 +51,6 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const [dialog, setDialog] = useState<DialogName>(null)
   const [busy, setBusy] = useState<'export' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const color = DECK_COLORS[deck.color as DeckColor] ?? DECK_COLORS[1]
   const loaded = cards.status === 'ready' ? cards.data : []
 
   async function exportCsv() {
@@ -82,39 +83,49 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-6 md:p-0">
-      <header className="flex flex-wrap items-center gap-3">
-        <Link to="/decks" className={btn.ghost} aria-label="Về danh sách deck">
-          ←
+    <div className="mx-auto max-w-7xl space-y-5 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-0">
+      <header className="flex items-center gap-2">
+        <Link to="/decks" className="flex size-12 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100" aria-label="Về danh sách deck">
+          <ArrowLeft size={24} aria-hidden="true" />
         </Link>
-        <span className={`size-4 shrink-0 rounded-full ${color.bg}`} />
-        <div className="mr-auto min-w-0">
-          <h1 className="truncate text-2xl font-bold">{deck.name}</h1>
+        <span className="hidden sm:block">
+          <DeckBadge color={deck.color} />
+        </span>
+        <div className="mr-auto min-w-0 pl-1 sm:pl-0">
+          <h1 className="truncate text-xl font-bold md:text-2xl">{deck.name}</h1>
           <p className="text-sm text-ink-soft">
-            {cards.status === 'ready' ? `${loaded.length} thẻ` : '…'} · {deck.newPerDay} thẻ mới/ngày
+            {cards.status === 'ready' ? `${loaded.length} thẻ` : '…'} · {deck.newPerDay} mới/ngày
           </p>
         </div>
-        <button className={btn.secondary} onClick={() => setDialog('import')}>
-          Nhập CSV
+        <Link to={`/study/${deck.id}`} className={`${btn.primary} shrink-0`}>
+          <Play size={18} fill="currentColor" aria-hidden="true" /> Ôn
+        </Link>
+        <button className="flex size-12 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100 md:hidden" aria-label="Thêm tùy chọn" onClick={() => setDialog('menu')}>
+          <MoreHorizontal size={24} aria-hidden="true" />
         </button>
-        <button className={btn.secondary} onClick={() => void exportCsv()} disabled={busy !== null}>
-          {busy === 'export' ? 'Đang xuất…' : 'Xuất CSV'}
-        </button>
-        <button className={btn.ghost} onClick={() => setDialog('edit')}>
-          Sửa
-        </button>
-        <button className={btn.danger} onClick={() => setDialog('delete')}>
-          Xóa
-        </button>
+        <div className="hidden items-center gap-1 md:flex">
+          <button className={btn.secondary} onClick={() => setDialog('import')}>
+            Nhập CSV
+          </button>
+          <button className={btn.secondary} onClick={() => void exportCsv()} disabled={busy !== null}>
+            {busy === 'export' ? 'Đang xuất…' : 'Xuất CSV'}
+          </button>
+          <button className={btn.ghost} onClick={() => setDialog('edit')}>
+            Sửa
+          </button>
+          <button className={btn.danger} onClick={() => setDialog('delete')}>
+            Xóa
+          </button>
+        </div>
       </header>
 
-      {error && <p className="rounded-btn bg-again/10 px-4 py-3 text-again">{error}</p>}
+      {error && <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">{error}</p>}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <AddCardForm deck={deck} existing={loaded} />
         <section className="min-w-0">
-          {cards.status === 'loading' && <p className="text-ink-soft">Đang tải thẻ…</p>}
-          {cards.status === 'error' && <p className="text-again">Không tải được thẻ.</p>}
+          {cards.status === 'loading' && <ListSkeleton rows={3} />}
+          {cards.status === 'error' && <ErrorState message="Không tải được thẻ." />}
           {cards.status === 'ready' && (
             <>
               {loaded.length >= DECK_CARDS_LIMIT && (
@@ -128,6 +139,22 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
         </section>
       </div>
 
+      <Dialog open={dialog === 'menu'} onClose={() => setDialog(null)} title={deck.name}>
+        <ul className="-mx-2 space-y-1">
+          {[
+            { icon: Upload, label: 'Nhập CSV', run: () => setDialog('import'), danger: false },
+            { icon: Download, label: 'Xuất CSV', run: () => { setDialog(null); void exportCsv() }, danger: false },
+            { icon: Pencil, label: 'Sửa deck', run: () => setDialog('edit'), danger: false },
+            { icon: Trash2, label: 'Xóa deck', run: () => setDialog('delete'), danger: true },
+          ].map((item) => (
+            <li key={item.label}>
+              <button type="button" onClick={item.run} className={`flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 text-left text-base font-medium hover:bg-brand-50 active:bg-brand-100 ${item.danger ? 'text-again' : ''}`}>
+                <item.icon size={22} aria-hidden="true" /> {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
       <DeckFormDialog open={dialog === 'edit'} onClose={() => setDialog(null)} deck={deck} />
       <ImportCsvDialog open={dialog === 'import'} onClose={() => setDialog(null)} deck={deck} />
       <Dialog open={dialog === 'delete'} onClose={() => busy !== 'delete' && setDialog(null)} title="Xóa deck?">

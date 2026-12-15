@@ -5,13 +5,13 @@ import { enablePush } from '../../native/push'
 import { isNative } from '../../native/platform'
 import { useUser } from '../auth/useAuth'
 import { useReminderSettings } from '../data/hooks'
-import { input, label } from '../shared/classes'
+import { input, label, switchCls } from '../shared/classes'
 
 export function ReminderSection() {
   const settings = useReminderSettings()
 
   return (
-    <section className="space-y-4 rounded-card bg-card p-5">
+    <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
       <h2 className="text-lg font-bold">Nhắc ôn bài</h2>
       {settings.status === 'loading' && <p className="text-ink-soft">Đang tải…</p>}
       {settings.status === 'error' && <p className="text-again">Không tải được cài đặt. Thử tải lại trang.</p>}
@@ -66,7 +66,7 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
         <input
           type="checkbox"
           role="switch"
-          className="size-6 accent-brand-700"
+          className={switchCls}
           checked={settings.enabled}
           disabled={busy}
           onChange={(e) => void toggle(e.target.checked)}
@@ -91,11 +91,11 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
       </div>
 
       {settings.times.length < MAX_REMINDER_TIMES ? (
-        <button type="button" className="text-sm font-medium text-brand-700" onClick={() => toggleSecond(true)}>
+        <button type="button" className="min-h-12 text-sm font-semibold text-link" onClick={() => toggleSecond(true)}>
           + Thêm giờ nhắc thứ hai
         </button>
       ) : (
-        <button type="button" className="text-sm font-medium text-ink-soft" onClick={() => toggleSecond(false)}>
+        <button type="button" className="min-h-12 text-sm font-semibold text-ink-soft" onClick={() => toggleSecond(false)}>
           Bỏ giờ nhắc thứ hai
         </button>
       )}

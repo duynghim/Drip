@@ -1,3 +1,4 @@
+import { Flame, Hourglass, PartyPopper } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router'
 import { formatDuration } from '../../domain/intervals'
@@ -27,14 +28,14 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
         initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-        className="text-7xl"
+        className="flex size-28 items-center justify-center rounded-full bg-brand-100 text-link"
         aria-hidden="true"
       >
-        {waitingLabel ? '⏳' : '💧'}
+        {waitingLabel ? <Hourglass size={52} /> : <PartyPopper size={52} />}
       </motion.div>
 
       <div>
-        <h1 className="text-2xl font-bold text-brand-700" data-testid="done-title">
+        <h1 className="text-3xl font-bold" data-testid="done-title">
           {waitingLabel ? 'Chờ thẻ đang học' : studied ? 'Xong hôm nay!' : 'Không còn thẻ cần ôn'}
         </h1>
         <p className="mt-1 text-ink-soft">
@@ -55,16 +56,18 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
       )}
 
       {streak !== null && streak > 0 && (
-        <p className="rounded-full bg-drop-soft px-4 py-2 font-semibold text-brand-700">🔥 {streak} ngày liên tiếp</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-hard/15 px-4 py-2 font-semibold">
+          <Flame size={18} className="text-hard" aria-hidden="true" /> {streak} ngày liên tiếp
+        </p>
       )}
 
       <div className="flex w-full max-w-sm flex-col gap-2">
         {waitingLabel && onStudyEarly && (
-          <button type="button" className={`${btn.secondary} min-h-12`} onClick={onStudyEarly}>
+          <button type="button" className={`${btn.secondary} min-h-14`} onClick={onStudyEarly}>
             Học sớm
           </button>
         )}
-        <Link to="/" className={`${btn.primary} min-h-12 text-center`}>
+        <Link to="/" className={`${btn.primary} min-h-14 text-center`}>
           Về trang chính
         </Link>
       </div>
@@ -74,8 +77,8 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-btn bg-card p-3 shadow-sm">
-      <dd className="text-lg font-bold">{value}</dd>
+    <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+      <dd className="text-xl font-bold">{value}</dd>
       <dt className="text-xs text-ink-soft">{label}</dt>
     </div>
   )

@@ -1,4 +1,5 @@
 import { Outlet, useMatch } from 'react-router'
+import { DripMark } from './shared/DripMark'
 import { PushRegistrar } from './auth/PushRegistrar'
 import { SignInPage } from './auth/SignInPage'
 import { useAuth } from './auth/useAuth'
@@ -13,7 +14,11 @@ export function AppShell() {
   const studying = useMatch('/study/:deckId') !== null
 
   if (auth.status === 'loading') {
-    return <div className="flex min-h-dvh items-center justify-center text-4xl">💧</div>
+    return <div role="status" aria-label="Đang tải" className="flex min-h-dvh items-center justify-center">
+        <div className="animate-pulse motion-reduce:animate-none">
+          <DripMark size={72} />
+        </div>
+      </div>
   }
   if (auth.status === 'signedOut') return <SignInPage />
 

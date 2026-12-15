@@ -113,7 +113,7 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
           type="file"
           accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
           onChange={(e) => void onFile(e.target.files?.[0])}
-          className="block text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-700"
+          className="block text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-link"
         />
         <textarea
           className={`${input} h-28 font-mono text-xs`}

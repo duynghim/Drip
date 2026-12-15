@@ -16,28 +16,51 @@
   --color-drop-soft:  #E0F2FE;
 
   --color-ink:        #0F172A;
-  --color-ink-soft:   #475569;
-  --color-surface:    #EAF0FD;
+  --color-ink-soft:   #475569; /* 7.6:1 on white */
+  --color-link:       #1D4ED8; /* brand text on surfaces; lighter in dark mode */
+  --color-line:       #E3E9F7; /* hairlines and card borders */
+  --color-surface:    #F3F6FD;
   --color-card:       #FFFFFF;
   --color-night:      #0B1226;
   --color-night-card: #16203D;
 
   /* rating buttons */
-  --color-again: #F43F5E; /* text white */
-  --color-hard:  #F59E0B; /* text ink */
-  --color-good:  #1D4ED8; /* text white */
-  --color-easy:  #10B981; /* text ink */
+  /* Noji-style rating colours. All four take white text (>= 4.5:1) */
+  --color-again: #E11D48;
+  --color-hard:  #B45309;
+  --color-good:  #047857;
+  --color-easy:  #1D4ED8;
 
-  /* deck colors */
+  /* deck colors: every one takes white text (>= 4.5:1) */
   --color-deck-1: #1D4ED8;
-  --color-deck-2: #0EA5E9;
-  --color-deck-3: #8B5CF6;
-  --color-deck-4: #10B981;
-  --color-deck-5: #F59E0B;
-  --color-deck-6: #F43F5E;
-  --color-deck-7: #14B8A6;
+  --color-deck-2: #0369A1;
+  --color-deck-3: #7C3AED;
+  --color-deck-4: #047857;
+  --color-deck-5: #B45309;
+  --color-deck-6: #E11D48;
+  --color-deck-7: #0F766E;
 
   --radius-card: 28px;
+  --radius-sheet: 32px;
   --radius-btn: 18px;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+/* Dark mode: only the neutral tokens change, hues stay. Unlayered so it beats @theme's :root defaults. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-surface: #0B1020;
+    --color-card: #161E38;
+    --color-ink: #E8EDFB;
+    --color-ink-soft: #A3AFCC; /* 7.3:1 on card */
+    --color-link: #8FB0FF;
+    --color-line: #26315A;
+    --color-brand-50: #1C2850;
+    --color-brand-100: #26356B;
+    --color-brand-200: #34478A;
+    --color-brand-400: #4F78E8;
+    --color-brand-600: #3A63E0;
+    --color-drop-soft: #1B2E4A;
+  }
 }

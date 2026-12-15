@@ -1,12 +1,15 @@
 import { NavLink, Outlet } from 'react-router'
 import { NAV } from '../shared/nav'
 import { motion } from 'motion/react'
+import { DripMark } from '../shared/DripMark'
 
 export function DesktopShell() {
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-1 border-r border-brand-100 bg-card p-4">
-        <div className="mb-6 px-3 text-2xl font-bold text-brand-700">Drip 💧</div>
+        <div className="mb-6 flex items-center gap-3 px-3 text-2xl font-bold">
+          <DripMark size={36} /> Drip
+        </div>
         {NAV.map((item) => (
           <NavLink
             key={item.to}
@@ -23,8 +26,8 @@ export function DesktopShell() {
                     transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
                   />
                 )}
-                <item.icon className={isActive ? 'text-brand-700' : 'text-ink-soft'} size={20} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
-                <span className={isActive ? 'text-brand-700' : 'text-ink-soft'}>{item.label}</span>
+                <item.icon className={isActive ? 'text-link' : 'text-ink-soft'} size={20} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
+                <span className={isActive ? 'text-link' : 'text-ink-soft'}>{item.label}</span>
               </>
             )}
           </NavLink>

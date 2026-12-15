@@ -25,10 +25,12 @@ export function Dialog({ open, onClose, title, children, wide = false }: DialogP
       onClose={onClose}
       // Click on the backdrop (the dialog element itself, outside the panel) closes it
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={`m-auto w-[calc(100%-2rem)] rounded-card bg-card p-0 text-ink shadow-2xl backdrop:bg-ink/40 ${wide ? 'max-w-3xl' : 'max-w-md'}`}
+      // Phones: bottom sheet pinned to the screen edge. Wider screens: centred dialog.
+      className={`m-auto mb-0 w-full max-w-none rounded-b-none rounded-t-sheet bg-card p-0 text-ink shadow-2xl backdrop:bg-ink/50 sm:mb-auto sm:w-[calc(100%-2rem)] sm:rounded-card ${wide ? 'sm:max-w-3xl' : 'sm:max-w-md'}`}
     >
       {open && (
-        <div className="max-h-[85dvh] overflow-y-auto p-6">
+        <div className="max-h-[88dvh] overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line sm:hidden" />
           <h2 className="mb-4 text-xl font-bold">{title}</h2>
           {children}
         </div>
