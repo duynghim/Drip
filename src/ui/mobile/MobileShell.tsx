@@ -9,28 +9,28 @@ export function MobileShell() {
       <nav className="fixed inset-x-0 bottom-0 border-t border-brand-100 bg-card/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="grid grid-cols-3">
           {NAV.map((item) => (
-      <li key={item.to}>
-        <NavLink
-          to={item.to}
-          end={item.end}
-          className="relative isolate flex flex-col items-center gap-1 py-3 text-xs font-medium"
-          >
-          {({ isActive }) => (
-            <>
-              {isActive && (
-              <motion.span
-                layoutId="tab-pill"
-                className="absolute inset-x-6 inset-y-1.5 -z-10 rounded-btn bg-brand-50"
-                transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
-                />
-            )}
-              <span className="text-xl">{item.icon}</span>
-              <span className={isActive ? 'text-brand-700' : 'text-ink-soft'}>{item.label}</span>
-            </>
-          )}
-        </NavLink>
-      </li>
-    ))}
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.end}
+                className="relative isolate flex flex-col items-center gap-1 py-3 text-xs font-medium"
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="tab-pill"
+                        className="absolute inset-x-6 inset-y-1.5 -z-10 rounded-btn bg-brand-50"
+                        transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
+                      />
+                    )}
+                    <span className="text-xl">{item.icon}</span>
+                    <span className={isActive ? 'text-brand-700' : 'text-ink-soft'}>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>
