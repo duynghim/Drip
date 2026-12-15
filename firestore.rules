@@ -7,13 +7,118 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Everything a user owns lives under users/{uid}/... (decks, cards, reviews, settings).
-    // Only that user can read or write it. Per-collection validation comes with the data model.
-    match /users/{uid}/{document=**} {
-      allow read, write: if isOwner(uid);
+    function data() {
+      return request.resource.data;
     }
 
-    // Everything else is closed.
+    function isShortString(value, maxLen) {
+      return value is string && value.size() >= 1 && value.size() <= maxLen;
+    }
+
+    function isIntIn(value, lo, hi) {
+      return value is int && value >= lo && value <= hi;
+    }
+
+    function unchanged(field) {
+      return data()[field] == resource.data[field];
+    }
+
+    function deckExists(uid, deckId) {
+      return deckId is string && exists(/databases/$(database)/documents/users/$(uid)/decks/$(deckId));
+    }
+
+    // ts-fsrs state. Only the fields we query or rely on are checked, so a ts-fsrs upgrade that
+    // adds fields does not break writes. Dates must be Timestamps (the converter guarantees it).
+    function isFsrsCard(fsrs, cardId) {
+      return fsrs is map
+        && fsrs.keys().hasAll(['dueAt', 'state', 'reps', 'lapses', 'stability', 'difficulty', 'cardId'])
+        && fsrs.dueAt is timestamp
+        && isIntIn(fsrs.state, 0, 3)
+        && isIntIn(fsrs.reps, 0, 1000000)
+        && isIntIn(fsrs.lapses, 0, 1000000)
+        && fsrs.stability is number
+        && fsrs.difficulty is number
+        && fsrs.cardId == cardId
+        && (!('lastReviewAt' in fsrs) || fsrs.lastReviewAt == null || fsrs.lastReviewAt is timestamp);
+    }
+
+    function isDeck() {
+      return data().keys().hasOnly(['name', 'color', 'newPerDay', 'createdAt'])
+        && data().keys().hasAll(['name', 'color', 'newPerDay', 'createdAt'])
+        && isShortString(data().name, 100)
+        && isIntIn(data().color, 1, 7)
+        && isIntIn(data().newPerDay, 0, 9999)
+        && data().createdAt is timestamp;
+    }
+
+    function isCard(cardId) {
+      return data().keys().hasOnly(['deckId', 'front', 'back', 'tags', 'createdAt', 'updatedAt', 'fsrs'])
+        && data().keys().hasAll(['deckId', 'front', 'back', 'tags', 'createdAt', 'updatedAt', 'fsrs'])
+        && data().deckId is string
+        && data().front is string && data().front.size() <= 20000
+        && data().back is string && data().back.size() <= 20000
+        && data().tags is list && data().tags.size() <= 50
+        && data().createdAt is timestamp
+        && data().updatedAt is timestamp
+        && isFsrsCard(data().fsrs, cardId);
+    }
+
+    function isReviewLog() {
+      return data().keys().hasOnly(['cardId', 'deckId', 'reviewedAt', 'durationMs', 'fsrs'])
+        && data().keys().hasAll(['cardId', 'deckId', 'reviewedAt', 'durationMs', 'fsrs'])
+        && data().cardId is string
+        && data().deckId is string
+        && data().reviewedAt is timestamp
+        && isIntIn(data().durationMs, 0, 300000)
+        && data().fsrs is map
+        && isIntIn(data().fsrs.rating, 1, 4);
+    }
+
+    // Doc id is {YYYY-MM-DD}_{deckId}; counters only ever go up
+    function isDailyCounts(dailyId) {
+      return data().keys().hasOnly(['day', 'deckId', 'newDone', 'reviewDone'])
+        && data().keys().hasAll(['day', 'deckId', 'newDone', 'reviewDone'])
+        && data().day is string && data().day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && data().deckId is string
+        && dailyId == data().day + '_' + data().deckId
+        && isIntIn(data().newDone, 0, 100000)
+        && isIntIn(data().reviewDone, 0, 100000);
+    }
+
+    match /users/{uid} {
+      // Reserved for per-user settings later
+      allow read, write: if isOwner(uid);
+
+      match /decks/{deckId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && isDeck();
+        allow update: if isOwner(uid) && isDeck() && unchanged('createdAt');
+      }
+
+      match /cards/{cardId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && isCard(cardId) && deckExists(uid, data().deckId);
+        allow update: if isOwner(uid) && isCard(cardId) && unchanged('createdAt')
+          && (unchanged('deckId') || deckExists(uid, data().deckId));
+      }
+
+      // Review logs are append-only; delete is allowed for deck deletion
+      match /reviews/{reviewId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && isReviewLog();
+        allow update: if false;
+      }
+
+      match /daily/{dailyId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && isDailyCounts(dailyId);
+        allow update: if isOwner(uid) && isDailyCounts(dailyId)
+          && data().newDone >= resource.data.newDone
+          && data().reviewDone >= resource.data.reviewDone;
+      }
+    }
+
+    // Everything else is closed, including unknown subcollections under users/{uid}
     match /{document=**} {
       allow read, write: if false;
     }

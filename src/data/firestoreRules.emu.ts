@@ -1,0 +1,111 @@
+// Firestore security rules tests. Needs the emulator (Java), so it is NOT part of `npm test`.
+// Run with: npm run test:rules
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
+import rules from '../../firestore.rules?raw'
+import { collection, deleteDoc, doc, increment, setDoc, updateDoc, writeBatch, type Firestore } from 'firebase/firestore'
+import { Rating } from 'ts-fsrs'
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+import { buildAnswer } from '../domain/answer'
+import { createScheduler, type Scheduler } from '../domain/scheduler'
+import { at } from '../domain/testUtils'
+import type { Card } from '../domain/types'
+import { cardToDoc, deckToDoc, fsrsCardToDoc, reviewLogToDoc } from './converters'
+
+let env: RulesTestEnvironment
+let scheduler: Scheduler
+const now = at(2026, 12, 15, 9)
+
+beforeAll(async () => {
+  scheduler = await createScheduler()
+  // Host/port come from FIRESTORE_EMULATOR_HOST, set by `firebase emulators:exec`
+  env = await initializeTestEnvironment({
+    projectId: 'demo-drip',
+    firestore: { rules },
+  })
+})
+afterAll(() => env.cleanup())
+beforeEach(() => env.clearFirestore())
+
+// The test SDK returns a compat instance; it works with the modular functions at runtime
+const dbAs = (uid: string) => env.authenticatedContext(uid).firestore() as unknown as Firestore
+
+const deck = { name: 'Tiếng Nhật', color: 3, newPerDay: 20, createdAt: now }
+const makeCard = (id: string, deckId = 'd1'): Card => ({
+  id,
+  deckId,
+  front: 'front',
+  back: 'back',
+  tags: [],
+  createdAt: now,
+  updatedAt: now,
+  fsrs: scheduler.newCard(id, now),
+})
+
+async function seedDeck() {
+  await assertSucceeds(setDoc(doc(dbAs('alice'), 'users/alice/decks/d1'), deckToDoc(deck)))
+}
+
+/** Same writes as data/study.ts answerCard(), against the test instance. */
+function answerBatch(db: Firestore, card: Card, when: Date, reviewId: string) {
+  const answer = buildAnswer(scheduler, card, Rating.Good, when, 3000)
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'users/alice/cards', card.id), { fsrs: fsrsCardToDoc(answer.card.fsrs) })
+  batch.set(doc(collection(db, 'users/alice/reviews'), reviewId), reviewLogToDoc(answer.log))
+  batch.set(
+    doc(db, 'users/alice/daily', `${answer.dayKey}_${card.deckId}`),
+    {
+      day: answer.dayKey,
+      deckId: card.deckId,
+      newDone: increment(answer.counter === 'newDone' ? 1 : 0),
+      reviewDone: increment(answer.counter === 'reviewDone' ? 1 : 0),
+    },
+    { merge: true },
+  )
+  return { commit: batch.commit(), card: answer.card }
+}
+
+describe('firestore.rules', () => {
+  it('validates decks and keeps other users out', async () => {
+    await seedDeck()
+    const db = dbAs('alice')
+    await assertFails(setDoc(doc(db, 'users/alice/decks/d2'), { ...deckToDoc(deck), color: 9 }))
+    await assertFails(setDoc(doc(db, 'users/alice/decks/d2'), { ...deckToDoc(deck), extra: 1 }))
+    await assertFails(setDoc(doc(dbAs('bob'), 'users/alice/decks/d3'), deckToDoc(deck)))
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/decks/d1'), { name: 'Mới', newPerDay: 10 }))
+    await assertFails(updateDoc(doc(db, 'users/alice/decks/d1'), { createdAt: new Date() }))
+  })
+
+  it('requires an existing deck and a matching fsrs.cardId for cards', async () => {
+    await seedDeck()
+    const db = dbAs('alice')
+    await assertSucceeds(setDoc(doc(db, 'users/alice/cards/c1'), cardToDoc(makeCard('c1'))))
+    await assertFails(setDoc(doc(db, 'users/alice/cards/c2'), cardToDoc(makeCard('c2', 'missing-deck'))))
+    await assertFails(setDoc(doc(db, 'users/alice/cards/c3'), cardToDoc(makeCard('another-id'))))
+    const badDue = { ...cardToDoc(makeCard('c4')), fsrs: { ...fsrsCardToDoc(makeCard('c4').fsrs), dueAt: 'soon' } }
+    await assertFails(setDoc(doc(db, 'users/alice/cards/c4'), badDue))
+  })
+
+  it('accepts the answer batch, keeps counters monotonic and logs immutable', async () => {
+    await seedDeck()
+    const db = dbAs('alice')
+    let card = makeCard('c1')
+    await assertSucceeds(setDoc(doc(db, 'users/alice/cards/c1'), cardToDoc(card)))
+
+    for (const minutes of [0, 10, 25]) {
+      const result = answerBatch(db, card, new Date(now.getTime() + minutes * 60_000), `r${minutes}`)
+      await assertSucceeds(result.commit)
+      card = result.card
+    }
+
+    await assertFails(updateDoc(doc(db, 'users/alice/daily/2026-12-15_d1'), { newDone: 0 }))
+    await assertFails(updateDoc(doc(db, 'users/alice/reviews/r0'), { durationMs: 1 }))
+    await assertFails(
+      setDoc(doc(db, 'users/alice/daily/2026-12-15_other'), { day: '2026-12-15', deckId: 'd1', newDone: 1, reviewDone: 0 }),
+    )
+    await assertSucceeds(deleteDoc(doc(db, 'users/alice/reviews/r0')))
+  })
+
+  it('closes unknown collections', async () => {
+    await assertFails(setDoc(doc(dbAs('alice'), 'users/alice/junk/x'), { a: 1 }))
+  })
+})

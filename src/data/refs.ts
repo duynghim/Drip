@@ -1,0 +1,18 @@
+import { collection, doc } from 'firebase/firestore'
+import { cardConverter, deckConverter, reviewLogConverter } from './converters'
+import { db } from './firebase'
+
+// Everything a user owns lives under users/{uid}. Keep collection names here only.
+export const decksCol = (uid: string) => collection(db, 'users', uid, 'decks').withConverter(deckConverter)
+export const cardsCol = (uid: string) => collection(db, 'users', uid, 'cards').withConverter(cardConverter)
+export const reviewsCol = (uid: string) => collection(db, 'users', uid, 'reviews').withConverter(reviewLogConverter)
+export const dailyCol = (uid: string) => collection(db, 'users', uid, 'daily')
+
+// Raw (converter-less) refs for partial updates
+export const deckDoc = (uid: string, deckId: string) => doc(db, 'users', uid, 'decks', deckId)
+export const cardDoc = (uid: string, cardId: string) => doc(db, 'users', uid, 'cards', cardId)
+
+/** One counter doc per (study day, deck): users/{uid}/daily/{YYYY-MM-DD}_{deckId}. */
+export const dailyDocId = (dayKey: string, deckId: string) => `${dayKey}_${deckId}`
+export const dailyDoc = (uid: string, dayKey: string, deckId: string) =>
+  doc(db, 'users', uid, 'daily', dailyDocId(dayKey, deckId))
