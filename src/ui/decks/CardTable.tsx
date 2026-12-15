@@ -1,4 +1,5 @@
-import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { Clock } from 'lucide-react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { cardStatus, filterCards, type StatusFilter } from '../../domain/cardFilter'
 import { endOfStudyDayKey } from '../../domain/dates'
 import type { Card, Deck } from '../../domain/types'
@@ -62,55 +63,47 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
       {cards.length === 0 ? (
         <p className="py-10 text-center text-ink-soft">Bộ thẻ trống. Thêm thẻ bằng nút + hoặc nhập CSV.</p>
       ) : (
-        <table className="w-full table-fixed text-left text-sm">
-          <thead className="text-ink-soft">
-            <tr className="border-b border-brand-100">
-              <th className="py-2 pr-3 font-medium sm:w-[38%]">Mặt trước</th>
-              <th className="hidden py-2 pr-3 font-medium sm:table-cell">Mặt sau</th>
-              <th className="w-20 py-2 pr-3 font-medium sm:w-24">Trạng thái</th>
-              <th className="w-16 py-2 font-medium sm:w-24">Đến hạn</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((card) => {
-              const s = cardStatus(card)
-              const editing = editingId === card.id
-              return (
-                <Fragment key={card.id}>
-                  <tr
-                    tabIndex={0}
-                    onClick={() => setEditingId(editing ? null : card.id)}
-                    onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && setEditingId(editing ? null : card.id)}
-                    className={`cursor-pointer border-b border-brand-50 align-top hover:bg-surface ${editing ? 'bg-surface' : ''}`}
-                  >
-                    <td className="py-3 pr-3">
-                      {/* Phones have no back column: two lines of front + one of back instead */}
-                      <p className="line-clamp-2 font-medium sm:line-clamp-none sm:truncate">{plainPreview(card.front)}</p>
-                      <p className="mt-0.5 truncate text-ink-soft sm:hidden">{plainPreview(card.back)}</p>
-                      {card.tags.length > 0 && (
-                        <p className="mt-1 truncate text-xs text-link">{card.tags.map((t) => `#${t}`).join(' ')}</p>
-                      )}
-                    </td>
-                    <td className="hidden truncate py-3 pr-3 text-ink-soft sm:table-cell">{plainPreview(card.back)}</td>
-                    <td className="py-3 pr-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[s]}`}>
-                        {STATUS_LABEL[s]}
+        // One block per card instead of a table: no columns to squeeze on a phone, status and due date sit together
+        <ul className="-mx-2 divide-y divide-line">
+          {visible.map((card) => {
+            const s = cardStatus(card)
+            const due = formatDue(card, now)
+            const editing = editingId === card.id
+            return (
+              <li key={card.id}>
+                <button
+                  type="button"
+                  aria-expanded={editing}
+                  onClick={() => setEditingId(editing ? null : card.id)}
+                  className={`block w-full rounded-2xl px-2 py-3 text-left hover:bg-surface ${editing ? 'bg-surface' : ''}`}
+                >
+                  <span className="line-clamp-2 font-semibold">{plainPreview(card.front)}</span>
+                  <span className="mt-0.5 line-clamp-1 text-sm text-ink-soft">{plainPreview(card.back)}</span>
+                  <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    <span className={`whitespace-nowrap rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE[s]}`}>{STATUS_LABEL[s]}</span>
+                    {due && (
+                      <span
+                        className={`inline-flex items-center gap-1 whitespace-nowrap ${
+                          due.now ? 'rounded-full bg-brand-700 px-2.5 py-1 font-semibold text-white' : 'font-medium text-ink-soft'
+                        }`}
+                      >
+                        <Clock size={13} aria-hidden="true" /> {due.text}
                       </span>
-                    </td>
-                    <td className="py-3 text-ink-soft">{formatDue(card, now)}</td>
-                  </tr>
-                  {editing && (
-                    <tr>
-                      <td colSpan={4} className="py-3">
-                        <CardEditor card={card} decks={decks} onDone={() => setEditingId(null)} />
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              )
-            })}
-          </tbody>
-        </table>
+                    )}
+                    {card.tags.length > 0 && (
+                      <span className="min-w-0 truncate font-medium text-link">{card.tags.map((t) => `#${t}`).join(' ')}</span>
+                    )}
+                  </span>
+                </button>
+                {editing && (
+                  <div className="px-2 pb-3">
+                    <CardEditor card={card} decks={decks} onDone={() => setEditingId(null)} />
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
       )}
 
       {filtered.length > shown && (
