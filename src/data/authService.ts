@@ -1,5 +1,13 @@
 import { FirebaseError } from 'firebase/app'
-import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut, type User } from 'firebase/auth'
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithCredential,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  type User,
+} from 'firebase/auth'
+import { isNative } from '../native/platform'
 import { auth, googleProvider } from './firebase'
 
 export type AppUser = {
@@ -28,16 +36,40 @@ const CANCEL_CODES = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup
 
 export async function signInWithGoogle(): Promise<'ok' | 'cancelled'> {
   try {
-    await signInWithPopup(auth, googleProvider)
+    if (isNative) await signInWithGoogleNative()
+    else await signInWithPopup(auth, googleProvider)
     return 'ok'
   } catch (e) {
     if (e instanceof FirebaseError && CANCEL_CODES.has(e.code)) return 'cancelled'
+    if (isNativeCancel(e)) return 'cancelled'
     throw e
   }
 }
 
-export function signOut(): Promise<void> {
-  return firebaseSignOut(auth)
+/**
+ * The popup flow does not work inside a WebView. The native plugin shows the Google account picker and returns
+ * an idToken; we sign in to the Firebase JS SDK with it so Firestore and the rest share one session.
+ */
+async function signInWithGoogleNative(): Promise<void> {
+  const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication')
+  const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true })
+  const idToken = result.credential?.idToken
+  if (!idToken) throw new Error('Native Google sign-in returned no idToken')
+  await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
+}
+
+// The plugin rejects with { code: 'SIGN_IN_CANCELED' } when the user dismisses the account picker
+function isNativeCancel(e: unknown): boolean {
+  return typeof e === 'object' && e !== null && (e as { code?: unknown }).code === 'SIGN_IN_CANCELED'
+}
+
+export async function signOut(): Promise<void> {
+  await firebaseSignOut(auth)
+  if (isNative) {
+    // Forget the Google account choice too, otherwise the picker may silently reuse it
+    const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication')
+    await FirebaseAuthentication.signOut().catch((e: unknown) => console.warn('[auth] native signOut failed', e))
+  }
 }
 
 /** Firebase ID token (JWT) for calling our own backend later. Auto-refreshed by the SDK. */

@@ -1,5 +1,11 @@
-// Single place for tactile feedback. Web uses the Vibration API where available (Android Chrome);
-// the native app swaps this for @capacitor/haptics in Phase 7.
+import { isNative } from '../../native/platform'
+
+// Single place for tactile feedback. Native uses @capacitor/haptics, the browser falls back to the
+// Vibration API where it exists (Android Chrome). Fire and forget: never await it in the UI.
 export function tap(): void {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(10)
+  if (isNative) {
+    void import('@capacitor/haptics').then(({ Haptics, ImpactStyle }) => Haptics.impact({ style: ImpactStyle.Light })).catch(() => {})
+  } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    navigator.vibrate(10)
+  }
 }

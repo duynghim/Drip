@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Drip</string>
+    <string name="title_activity_main">Drip</string>
+    <string name="package_name">dev.drip.app</string>
+    <string name="custom_url_scheme">dev.drip.app</string>
+</resources>
