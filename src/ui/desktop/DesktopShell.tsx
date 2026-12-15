@@ -1,0 +1,38 @@
+import { NavLink, Outlet } from 'react-router'
+import { NAV } from '../shared/nav'
+import { motion } from 'motion/react'
+
+export function DesktopShell() {
+  return (
+    <div className="flex min-h-dvh">
+      <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-1 border-r border-brand-100 bg-card p-4">
+        <div className="mb-6 px-3 text-2xl font-bold text-brand-700">Drip 💧</div>
+        {NAV.map((item) => (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        end={item.end}
+        className="relative isolate flex items-center gap-3 rounded-btn px-3 py-2.5 font-medium"
+        >
+        {({ isActive }) => (
+          <>
+            {isActive && (
+            <motion.span
+              layoutId="side-pill"
+              className="absolute inset-0 -z-10 rounded-btn bg-brand-50"
+              transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
+              />
+          )}
+            <span className="text-lg">{item.icon}</span>
+            <span className={isActive ? 'text-brand-700' : 'text-ink-soft'}>{item.label}</span>
+          </>
+        )}
+      </NavLink>
+    ))}
+      </aside>
+      <main className="flex-1 p-8">
+        <Outlet />
+      </main>
+    </div>
+  )
+}

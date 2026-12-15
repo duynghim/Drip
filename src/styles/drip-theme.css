@@ -1,0 +1,43 @@
+/* Drip design tokens (Tailwind v4 @theme). Primary = #1D4ED8 */
+@theme {
+  --color-brand-50:  #EFF6FF;
+  --color-brand-100: #DBEAFE;
+  --color-brand-200: #BFDBFE;
+  --color-brand-300: #93C5FD;
+  --color-brand-400: #60A5FA;
+  --color-brand-500: #3B82F6;
+  --color-brand-600: #2563EB;
+  --color-brand-700: #1D4ED8; /* primary */
+  --color-brand-800: #1E40AF; /* pressed */
+  --color-brand-900: #1E3A8A;
+  --color-brand-950: #172554;
+
+  --color-drop:       #38BDF8; /* accent: progress, streak */
+  --color-drop-soft:  #E0F2FE;
+
+  --color-ink:        #0F172A;
+  --color-ink-soft:   #475569;
+  --color-surface:    #F5F8FF;
+  --color-card:       #FFFFFF;
+  --color-night:      #0B1226;
+  --color-night-card: #16203D;
+
+  /* rating buttons */
+  --color-again: #F43F5E; /* text white */
+  --color-hard:  #F59E0B; /* text ink */
+  --color-good:  #1D4ED8; /* text white */
+  --color-easy:  #10B981; /* text ink */
+
+  /* deck colors */
+  --color-deck-1: #1D4ED8;
+  --color-deck-2: #0EA5E9;
+  --color-deck-3: #8B5CF6;
+  --color-deck-4: #10B981;
+  --color-deck-5: #F59E0B;
+  --color-deck-6: #F43F5E;
+  --color-deck-7: #14B8A6;
+
+  --radius-card: 28px;
+  --radius-btn: 18px;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+}
