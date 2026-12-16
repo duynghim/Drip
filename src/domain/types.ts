@@ -13,6 +13,7 @@ export interface Deck {
   icon?: string // key of ui/shared/deckIcons.ts; missing = default icon
   folderId?: string // missing = not in a folder. May point to a deleted folder (e.g. after a restore): treat as unfiled
   newPerDay: number
+  archived?: boolean // hidden from Home, study and the main deck list; only stored when true
   createdAt: Date
 }
 

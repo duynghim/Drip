@@ -90,6 +90,14 @@ describe('firestore.rules', () => {
     await assertFails(updateDoc(doc(db, 'users/alice/decks/d1'), { createdAt: new Date() }))
   })
 
+  it('accepts a boolean archived flag on decks and nothing else', async () => {
+    await seedDeck()
+    const db = dbAs('alice')
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/decks/d1'), { archived: true }))
+    await assertFails(updateDoc(doc(db, 'users/alice/decks/d1'), { archived: 'yes' }))
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/decks/d1'), { archived: deleteField() }))
+  })
+
   it('requires an existing deck and a matching fsrs.cardId for cards', async () => {
     await seedDeck()
     const db = dbAs('alice')

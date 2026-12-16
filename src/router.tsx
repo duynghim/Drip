@@ -15,6 +15,7 @@ export const router = createBrowserRouter([
       // Deck management pulls in markdown, highlighting and CSV parsing: load it only when opened
       { path: 'decks', lazy: async () => ({ Component: (await import('./ui/decks/DecksPage')).DecksPage }) },
       { path: 'decks/:deckId', lazy: async () => ({ Component: (await import('./ui/decks/DeckPage')).DeckPage }) },
+      { path: 'decks/:deckId/settings', lazy: async () => ({ Component: (await import('./ui/decks/DeckSettingsPage')).DeckSettingsPage }) },
       { path: 'decks/folder/:folderId', lazy: async () => ({ Component: (await import('./ui/decks/FolderPage')).FolderPage }) },
       { path: 'stats', lazy: async () => ({ Component: (await import('./ui/stats/StatsPage')).StatsPage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('./ui/settings/SettingsPage')).SettingsPage }) },

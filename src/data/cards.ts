@@ -17,6 +17,7 @@ import { State } from 'ts-fsrs'
 import type { CardDraft } from '../domain/cardDraft'
 import type { Scheduler } from '../domain/scheduler'
 import type { Card } from '../domain/types'
+import { fsrsCardToDoc } from './converters'
 import { db } from './firebase'
 import { cardDoc, cardsCol } from './refs'
 import { track, type PendingWrite } from './writes'
@@ -108,6 +109,22 @@ export async function fetchDeckFronts(uid: string, deckId: string): Promise<stri
 export async function fetchDeckCards(uid: string, deckId: string): Promise<Card[]> {
   const snap = await getDocs(query(cardsCol(uid), where('deckId', '==', deckId)))
   return snap.docs.map((d) => d.data()).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+}
+
+/**
+ * Puts every card of the deck back to "new". Review logs stay (past stats do not change); the daily counters
+ * stay too. Chunks of 500, not atomic across chunks, like importCards.
+ */
+export async function resetDeckProgress(uid: string, scheduler: Scheduler, deckId: string, now = new Date()): Promise<number> {
+  const snap = await getDocs(query(cardsCol(uid), where('deckId', '==', deckId)))
+  for (let start = 0; start < snap.docs.length; start += IMPORT_CHUNK) {
+    const batch = writeBatch(db)
+    for (const d of snap.docs.slice(start, start + IMPORT_CHUNK)) {
+      batch.update(d.ref, { fsrs: fsrsCardToDoc(scheduler.newCard(d.id, now)), updatedAt: Timestamp.fromDate(now) })
+    }
+    await batch.commit()
+  }
+  return snap.size
 }
 
 /** Review logs are kept on purpose (like Anki): past stats should not change when a card is deleted. */

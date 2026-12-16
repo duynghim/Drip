@@ -58,7 +58,7 @@ function FolderView({ folder }: { folder: Folder }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const inFolder = useMemo(() => (decks.status === 'ready' ? decks.data.filter((d) => d.folderId === folder.id) : []), [decks, folder.id])
+  const inFolder = useMemo(() => (decks.status === 'ready' ? decks.data.filter((d) => d.folderId === folder.id && !d.archived) : []), [decks, folder.id])
   const totalDue = inFolder.reduce((sum, d) => sum + (dueByDeck.get(d.id) ?? 0), 0)
 
   async function removeFolder() {

@@ -29,7 +29,7 @@ export function StudyFolderPage() {
   const folders = useFolders()
   const folder = folders.status === 'ready' ? folders.data.find((f) => f.id === folderId) : undefined
   const inFolder = useMemo(
-    () => (decks.status === 'ready' && folder ? decks.data.filter((d) => d.folderId === folder.id) : []),
+    () => (decks.status === 'ready' && folder ? decks.data.filter((d) => d.folderId === folder.id && !d.archived) : []),
     [decks, folder],
   )
 

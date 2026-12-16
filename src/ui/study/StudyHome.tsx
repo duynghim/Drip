@@ -18,7 +18,9 @@ const EMPTY: DailyEntry[] = []
 
 /** Home tab: what is left to study today first, then one row per deck. */
 export function StudyHome() {
-  const decks = useDecks()
+  const allDecks = useDecks()
+  // Archived decks stay out of Home and the daily total
+  const decks = useMemo(() => (allDecks.status === 'ready' ? { ...allDecks, data: allDecks.data.filter((d) => !d.archived) } : allDecks), [allDecks])
   const range = useDailyRange(400)
   const dayKey = useStudyDay()
 

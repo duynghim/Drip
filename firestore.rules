@@ -44,12 +44,13 @@ service cloud.firestore {
     }
 
     function isDeck() {
-      return data().keys().hasOnly(['name', 'color', 'icon', 'folderId', 'newPerDay', 'createdAt'])
+      return data().keys().hasOnly(['name', 'color', 'icon', 'folderId', 'newPerDay', 'archived', 'createdAt'])
         && data().keys().hasAll(['name', 'color', 'newPerDay', 'createdAt'])
         && isShortString(data().name, 100)
         && isIntIn(data().color, 1, 7)
         && (!('icon' in data()) || isShortString(data().icon, 32))
         && (!('folderId' in data()) || isShortString(data().folderId, 128))
+        && (!('archived' in data()) || data().archived is bool)
         && isIntIn(data().newPerDay, 0, 9999)
         && data().createdAt is timestamp;
     }

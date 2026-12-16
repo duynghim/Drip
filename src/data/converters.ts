@@ -44,12 +44,13 @@ export function deckToDoc(deck: Omit<Deck, 'id'>): DocumentData {
     ...(deck.icon ? { icon: deck.icon } : {}),
     ...(deck.folderId ? { folderId: deck.folderId } : {}),
     newPerDay: deck.newPerDay,
+    ...(deck.archived ? { archived: true } : {}),
     createdAt: Timestamp.fromDate(deck.createdAt),
   }
 }
 
 export function deckFromDoc(id: string, d: DocumentData): Deck {
-  return { id, name: d.name, color: d.color, ...(typeof d.icon === 'string' ? { icon: d.icon } : {}), ...(typeof d.folderId === 'string' ? { folderId: d.folderId } : {}), newPerDay: d.newPerDay, createdAt: toDate(d.createdAt, 'createdAt') }
+  return { id, name: d.name, color: d.color, ...(typeof d.icon === 'string' ? { icon: d.icon } : {}), ...(typeof d.folderId === 'string' ? { folderId: d.folderId } : {}), newPerDay: d.newPerDay, ...(d.archived === true ? { archived: true } : {}), createdAt: toDate(d.createdAt, 'createdAt') }
 }
 
 // ---- Folder ----

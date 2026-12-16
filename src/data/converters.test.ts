@@ -42,6 +42,14 @@ describe('converters', () => {
     expect(deckFromDoc('d1', deckToDoc(deck))).toEqual(deck)
   })
 
+  it('stores archived only when true', () => {
+    const deck = { id: 'd1', name: 'x', color: 1, newPerDay: 5, createdAt: at(2026, 12, 1) }
+    expect(deckToDoc(deck)).not.toHaveProperty('archived')
+    expect(deckToDoc({ ...deck, archived: true })).toHaveProperty('archived', true)
+    expect(deckFromDoc('d1', deckToDoc({ ...deck, archived: true })).archived).toBe(true)
+    expect(deckFromDoc('d1', deckToDoc(deck)).archived).toBeUndefined()
+  })
+
   it('fails loudly on a malformed date', () => {
     expect(() => deckFromDoc('d1', { name: 'x', color: 1, newPerDay: 1, createdAt: 'yesterday' })).toThrow(/createdAt/)
   })

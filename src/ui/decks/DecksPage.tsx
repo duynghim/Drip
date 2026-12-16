@@ -17,7 +17,9 @@ export function DecksPage() {
   const [dialog, setDialog] = useState<'deck' | 'folder' | null>(null)
 
   const folderList = useMemo(() => (folders.status === 'ready' ? folders.data : []), [folders])
-  const deckList = useMemo(() => (decks.status === 'ready' ? decks.data : []), [decks])
+  const allDecks = useMemo(() => (decks.status === 'ready' ? decks.data : []), [decks])
+  const deckList = useMemo(() => allDecks.filter((d) => !d.archived), [allDecks])
+  const archived = useMemo(() => allDecks.filter((d) => d.archived), [allDecks])
   // A deck whose folder no longer exists (restore, interrupted delete) is shown as unfiled
   const unfiled = useMemo(() => {
     const ids = new Set(folderList.map((f) => f.id))
@@ -37,7 +39,7 @@ export function DecksPage() {
 
   const loading = decks.status === 'loading'
   const failed = decks.status === 'error' // a failing folders listener (rules not deployed yet) just hides folders
-  const empty = !loading && !failed && deckList.length === 0 && folderList.length === 0
+  const empty = !loading && !failed && allDecks.length === 0 && folderList.length === 0
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
@@ -95,6 +97,19 @@ export function DecksPage() {
             {unfiled.map((deck) => (
               <li key={deck.id}>
                 <DeckRow deck={deck} dueCount={dueByDeck.get(deck.id) ?? 0} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {archived.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="px-1 text-sm font-medium text-ink-soft">Archived</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {archived.map((deck) => (
+              <li key={deck.id} className="opacity-70">
+                <DeckRow deck={deck} dueCount={0} />
               </li>
             ))}
           </ul>

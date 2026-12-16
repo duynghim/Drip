@@ -1,22 +1,19 @@
-import { ArrowLeft, Download, MoreVertical, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, Download, MoreVertical, Plus, Search, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
-import { deleteDeck } from '../../data/decks'
 import { cardsToCsv } from '../../domain/csv'
 import type { Deck } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
 import { useDeckCards, useDecks } from '../data/hooks'
-import { btn } from '../shared/classes'
 import { Dialog } from '../shared/Dialog'
 import { ErrorState, ListSkeleton } from '../shared/states'
 import { useIsMobile } from '../shared/useIsMobile'
+import { isNative } from '../../native/platform'
 import { downloadText, safeFileName } from '../shared/download'
 import { AddCardForm } from './AddCardForm'
 import { CardTable } from './CardTable'
-import { DeckFormDialog } from './DeckFormDialog'
 import { DeckSummary, type StatusCounts } from './DeckSummary'
-import { ImportCsvDialog } from './ImportCsvDialog'
 import { cardStatus } from '../../domain/cardFilter'
 
 /** Listener limit for the card browser. Above this the table shows the newest cards only. */
@@ -56,15 +53,12 @@ export function DeckPage() {
 
 const ICON_BTN = 'flex size-12 shrink-0 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100 disabled:opacity-40'
 
-type DialogName = 'menu' | 'add' | 'edit' | 'import' | 'delete' | null
-
 function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const { uid } = useUser()
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const cards = useDeckCards(deck.id, DECK_CARDS_LIMIT)
-  const [dialog, setDialog] = useState<DialogName>(null)
-  const [busy, setBusy] = useState<'export' | 'delete' | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const loaded = cards.status === 'ready' ? cards.data : []
   // Phones: the card list comes first and adding a card opens a sheet from the FAB. Wider screens keep the form inline.
@@ -89,7 +83,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   }, [cards])
 
   async function exportCsv() {
-    setBusy('export')
+    setBusy(true)
     setError(null)
     try {
       // Fresh full read: the table listener is capped and newest-first
@@ -99,21 +93,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
       console.error('[deck] export failed', e)
       setError('CSV export failed.')
     } finally {
-      setBusy(null)
-    }
-  }
-
-  async function removeDeck() {
-    setBusy('delete')
-    setError(null)
-    try {
-      await deleteDeck(uid, deck.id)
-      navigate('/decks', { replace: true })
-    } catch (e) {
-      console.error('[deck] delete failed', e)
-      setError('Delete failed (needs a connection).')
-      setBusy(null)
-      setDialog(null)
+      setBusy(false)
     }
   }
 
@@ -147,12 +127,12 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
           <button type="button" className={ICON_BTN} aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Search size={24} aria-hidden="true" />
           </button>
-          <button type="button" className={ICON_BTN} aria-label="Export CSV" disabled={busy !== null} onClick={() => void exportCsv()}>
-            <Download size={24} aria-hidden="true" />
+          <button type="button" className={ICON_BTN} aria-label={isNative ? 'Share CSV' : 'Export CSV'} disabled={busy} onClick={() => void exportCsv()}>
+            {isNative ? <Share2 size={24} aria-hidden="true" /> : <Download size={24} aria-hidden="true" />}
           </button>
-          <button type="button" className={ICON_BTN} aria-label="More" onClick={() => setDialog('menu')}>
+          <Link to={`/decks/${deck.id}/settings`} className={ICON_BTN} aria-label="Deck settings">
             <MoreVertical size={24} aria-hidden="true" />
-          </button>
+          </Link>
         </header>
       )}
 
@@ -181,70 +161,21 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
         </div>
       </div>
 
-      <Dialog open={dialog === 'menu'} onClose={() => setDialog(null)} title={deck.name}>
-        <ul className="-mx-2 space-y-1">
-          {[
-            {
-              icon: Upload,
-              label: 'Import CSV',
-              run: () => setDialog('import'),
-              danger: false,
-            },
-            {
-              icon: Pencil,
-              label: 'Edit deck',
-              run: () => setDialog('edit'),
-              danger: false,
-            },
-            {
-              icon: Trash2,
-              label: 'Delete deck',
-              run: () => setDialog('delete'),
-              danger: true,
-            },
-          ].map((item) => (
-            <li key={item.label}>
-              <button
-                type="button"
-                onClick={item.run}
-                className={`flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 text-left text-base font-medium hover:bg-brand-50 active:bg-brand-100 ${item.danger ? 'text-again' : ''}`}
-              >
-                <item.icon size={22} aria-hidden="true" /> {item.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Dialog>
       {isMobile && (
         <>
           <button
             type="button"
-            onClick={() => setDialog('add')}
+            onClick={() => setAddOpen(true)}
             className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-lg shadow-brand-700/30 active:bg-brand-800"
             aria-label="Add card"
           >
             <Plus size={28} aria-hidden="true" />
           </button>
-          <Dialog open={dialog === 'add'} onClose={() => setDialog(null)} title="Add card">
+          <Dialog open={addOpen} onClose={() => setAddOpen(false)} title="Add card">
             <AddCardForm deck={deck} existing={loaded} inSheet />
           </Dialog>
         </>
       )}
-      <DeckFormDialog open={dialog === 'edit'} onClose={() => setDialog(null)} deck={deck} />
-      <ImportCsvDialog open={dialog === 'import'} onClose={() => setDialog(null)} deck={deck} />
-      <Dialog open={dialog === 'delete'} onClose={() => busy !== 'delete' && setDialog(null)} title="Delete deck?">
-        <p className="text-ink-soft">
-          <span className="font-semibold text-ink">{deck.name}</span> and all its cards, reviews and stats will be deleted. This cannot be undone.
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <button className={btn.ghost} onClick={() => setDialog(null)} disabled={busy === 'delete'}>
-            Cancel
-          </button>
-          <button className={btn.dangerSolid} onClick={() => void removeDeck()} disabled={busy === 'delete'}>
-            {busy === 'delete' ? 'Deleting…' : 'Delete'}
-          </button>
-        </div>
-      </Dialog>
     </div>
   )
 }

@@ -18,7 +18,7 @@ import { db } from './firebase'
 import { cardsCol, dailyCol, deckDoc, decksCol, reviewsCol } from './refs'
 import { track, type PendingWrite } from './writes'
 
-export type DeckInput = Pick<Deck, 'name' | 'color' | 'newPerDay' | 'icon' | 'folderId'>
+export type DeckInput = Pick<Deck, 'name' | 'color' | 'newPerDay' | 'icon' | 'folderId' | 'archived'>
 
 export function watchDecks(uid: string, onData: (decks: Deck[]) => void, onError: (e: Error) => void): Unsubscribe {
   const q = query(decksCol(uid), orderBy('createdAt'))
@@ -32,10 +32,16 @@ export function createDeck(uid: string, input: DeckInput, now = new Date()): Pen
   return track(ref.id, setDoc(ref, deck), 'createDeck')
 }
 
-/** `folderId: null` takes the deck out of its folder. */
-export function updateDeck(uid: string, deckId: string, patch: Partial<Omit<DeckInput, 'folderId'>> & { folderId?: string | null }): PendingWrite {
-  const { folderId, ...rest } = patch
-  const data = folderId === undefined ? rest : { ...rest, folderId: folderId === null ? deleteField() : folderId }
+/** `folderId: null` takes the deck out of its folder; `archived: false` removes the flag. */
+export function updateDeck(
+  uid: string,
+  deckId: string,
+  patch: Partial<Omit<DeckInput, 'folderId' | 'archived'>> & { folderId?: string | null; archived?: boolean },
+): PendingWrite {
+  const { folderId, archived, ...rest } = patch
+  const data: Record<string, unknown> = { ...rest }
+  if (folderId !== undefined) data.folderId = folderId === null ? deleteField() : folderId
+  if (archived !== undefined) data.archived = archived ? true : deleteField()
   return track(undefined, updateDoc(deckDoc(uid, deckId), data), 'updateDeck')
 }
 
