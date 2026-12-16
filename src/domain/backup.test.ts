@@ -27,14 +27,14 @@ describe('backup', () => {
 
   it('rejects files that are not Drip backups', () => {
     expect(() => parseBackup('not json')).toThrow(BackupError)
-    expect(() => parseBackup('{"format":"other"}')).toThrow('không phải file sao lưu')
-    expect(() => parseBackup('{"format":"drip-backup","version":99}')).toThrow('chưa được hỗ trợ')
+    expect(() => parseBackup('{"format":"other"}')).toThrow('Not a Drip backup')
+    expect(() => parseBackup('{"format":"drip-backup","version":99}')).toThrow('not supported')
   })
 
   it('rejects cards that point at a missing deck', async () => {
     const data = await sample()
     data.cards[0].deckId = 'ghost'
-    expect(() => parseBackup(serializeBackup(data, new Date()))).toThrow('deck không có trong file')
+    expect(() => parseBackup(serializeBackup(data, new Date()))).toThrow('not in the file')
   })
 })
 

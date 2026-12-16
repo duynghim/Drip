@@ -8,7 +8,7 @@ export async function downloadText(text: string, filename: string, mime = 'text/
   if (isNative) {
     const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
     const { uri } = await Filesystem.writeFile({ path: filename, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 })
-    await Share.share({ title: filename, url: uri, dialogTitle: 'Lưu hoặc gửi file' })
+    await Share.share({ title: filename, url: uri, dialogTitle: 'Save or share' })
     return
   }
   const url = URL.createObjectURL(new Blob([text], { type: mime }))

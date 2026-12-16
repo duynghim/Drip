@@ -54,15 +54,15 @@ export function parseBackup(text: string): BackupData {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new BackupError('File không phải JSON hợp lệ.')
+    throw new BackupError('Not a valid JSON file.')
   }
-  if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) throw new BackupError('Đây không phải file sao lưu của Drip.')
-  if (raw.version !== BACKUP_VERSION) throw new BackupError(`Phiên bản sao lưu ${String(raw.version)} chưa được hỗ trợ.`)
+  if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) throw new BackupError('Not a Drip backup file.')
+  if (raw.version !== BACKUP_VERSION) throw new BackupError(`Backup version ${String(raw.version)} is not supported.`)
 
   const data = decode(raw) as Record<string, unknown>
   const list = (key: string): Record<string, unknown>[] => {
     const value = data[key]
-    if (!Array.isArray(value) || !value.every(isRecord)) throw new BackupError(`File sao lưu hỏng ở phần "${key}".`)
+    if (!Array.isArray(value) || !value.every(isRecord)) throw new BackupError(`Backup is corrupt in "${key}".`)
     return value
   }
 
@@ -73,15 +73,15 @@ export function parseBackup(text: string): BackupData {
 
   const deckIds = new Set<string>()
   for (const deck of decks) {
-    if (typeof deck.id !== 'string' || typeof deck.name !== 'string') throw new BackupError('Có deck thiếu id hoặc tên.')
+    if (typeof deck.id !== 'string' || typeof deck.name !== 'string') throw new BackupError('A deck is missing its id or name.')
     deckIds.add(deck.id)
   }
   for (const card of cards) {
     if (typeof card.id !== 'string' || typeof card.front !== 'string' || typeof card.back !== 'string') {
-      throw new BackupError('Có thẻ thiếu id hoặc nội dung.')
+      throw new BackupError('A card is missing its id or content.')
     }
-    if (typeof card.deckId !== 'string' || !deckIds.has(card.deckId)) throw new BackupError(`Thẻ ${card.id} trỏ tới deck không có trong file.`)
-    if (!isRecord(card.fsrs)) throw new BackupError(`Thẻ ${card.id} thiếu trạng thái lịch ôn.`)
+    if (typeof card.deckId !== 'string' || !deckIds.has(card.deckId)) throw new BackupError(`Card ${card.id} points to a deck that is not in the file.`)
+    if (!isRecord(card.fsrs)) throw new BackupError(`Card ${card.id} has no schedule state.`)
   }
 
   const reminder = isRecord(data.reminder) ? (data.reminder as unknown as ReminderSettings) : null

@@ -3,8 +3,8 @@ import { BarChart3, Layers, Settings, Sparkles, type LucideIcon } from 'lucide-r
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 
 export const NAV: NavItem[] = [
-  { to: '/', label: 'Học', icon: Sparkles, end: true },
-  { to: '/decks', label: 'Bộ thẻ', icon: Layers },
-  { to: '/stats', label: 'Thống kê', icon: BarChart3 },
-  { to: '/settings', label: 'Cài đặt', icon: Settings },
+  { to: '/', label: 'Study', icon: Sparkles, end: true },
+  { to: '/decks', label: 'Decks', icon: Layers },
+  { to: '/stats', label: 'Stats', icon: BarChart3 },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ]

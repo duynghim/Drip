@@ -22,8 +22,8 @@ async function ensureChannel(): Promise<void> {
   const [plugin, { Importance }] = await Promise.all([messaging(), import('@capacitor-firebase/messaging')])
   await plugin.createChannel({
     id: CHANNEL_ID,
-    name: 'Nhắc ôn bài',
-    description: 'Nhắc khi có thẻ đến hạn ôn',
+    name: 'Review reminders',
+    description: 'When cards are due',
     importance: Importance.High,
   })
 }

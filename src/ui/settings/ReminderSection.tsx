@@ -12,9 +12,9 @@ export function ReminderSection() {
 
   return (
     <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
-      <h2 className="text-lg font-bold">Nhắc ôn bài</h2>
-      {settings.status === 'loading' && <p className="text-ink-soft">Đang tải…</p>}
-      {settings.status === 'error' && <p className="text-again">Không tải được cài đặt. Thử tải lại trang.</p>}
+      <h2 className="text-lg font-semibold">Reminders</h2>
+      {settings.status === 'loading' && <p className="text-ink-soft">Loading…</p>}
+      {settings.status === 'error' && <p className="text-again">Could not load settings.</p>}
       {settings.status === 'ready' && <ReminderForm settings={settings.data} />}
     </section>
   )
@@ -34,12 +34,12 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
       try {
         const result = await enablePush(uid)
         if (result === 'denied') {
-          setMessage('Chưa được cấp quyền thông báo. Mở Cài đặt Android, chọn Drip, rồi bật Thông báo.')
+          setMessage('Notifications are blocked. Allow them for Drip in Android settings.')
           return
         }
       } catch (error) {
         console.error('[push] enable failed', error)
-        setMessage('Không bật được thông báo. Thử lại sau.')
+        setMessage('Could not enable notifications.')
         return
       } finally {
         setBusy(false)
@@ -62,7 +62,7 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
   return (
     <>
       <label className="flex min-h-12 items-center justify-between gap-4">
-        <span className="font-medium">Bật nhắc ôn mỗi ngày</span>
+        <span className="font-medium">Daily reminder</span>
         <input
           type="checkbox"
           role="switch"
@@ -77,7 +77,7 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
         {settings.times.map((time, index) => (
           <div key={index}>
             <label className={label} htmlFor={`reminder-time-${index}`}>
-              Giờ nhắc {settings.times.length > 1 ? index + 1 : ''}
+              Time {settings.times.length > 1 ? index + 1 : ''}
             </label>
             <input
               id={`reminder-time-${index}`}
@@ -91,12 +91,12 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
       </fieldset>
 
       {settings.enabled && settings.times.length < MAX_REMINDER_TIMES ? (
-        <button type="button" className="min-h-12 text-sm font-semibold text-link" onClick={() => toggleSecond(true)}>
-          + Thêm giờ nhắc thứ hai
+        <button type="button" className="min-h-12 text-sm font-medium text-link" onClick={() => toggleSecond(true)}>
+          + Add a second time
         </button>
       ) : settings.enabled && (
-        <button type="button" className="min-h-12 text-sm font-semibold text-ink-soft" onClick={() => toggleSecond(false)}>
-          Bỏ giờ nhắc thứ hai
+        <button type="button" className="min-h-12 text-sm font-medium text-ink-soft" onClick={() => toggleSecond(false)}>
+          Remove second time
         </button>
       )}
 

@@ -36,33 +36,33 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
 
       <div>
         <h1 className="text-3xl font-bold" data-testid="done-title">
-          {waitingLabel ? 'Chờ thẻ đang học' : studied ? 'Xong hôm nay!' : 'Không còn thẻ cần ôn'}
+          {waitingLabel ? 'Waiting for learning cards' : studied ? 'Done for today!' : 'Nothing to review'}
         </h1>
-        {waitingLabel && <p className="mt-1 text-ink-soft">Thẻ kế tiếp sau {waitingLabel}</p>}
+        {waitingLabel && <p className="mt-1 text-ink-soft">Next card in {waitingLabel}</p>}
       </div>
 
       {studied && (
         <dl className="grid w-full max-w-sm grid-cols-3 gap-3">
-          <Stat label="Thẻ" value={String(stats.answered)} />
-          <Stat label="Thời gian" value={formatDuration(stats.totalMs)} />
-          <Stat label="Nhớ" value={`${Math.round(successRate(stats) * 100)}%`} />
+          <Stat label="Cards" value={String(stats.answered)} />
+          <Stat label="Time" value={formatDuration(stats.totalMs)} />
+          <Stat label="Recall" value={`${Math.round(successRate(stats) * 100)}%`} />
         </dl>
       )}
 
       {streak !== null && streak > 0 && (
-        <p className="inline-flex items-center gap-2 rounded-full bg-hard/15 px-4 py-2 font-semibold">
-          <Flame size={18} className="text-hard" aria-hidden="true" /> {streak} ngày liên tiếp
+        <p className="inline-flex items-center gap-2 rounded-full bg-hard/15 px-4 py-2 font-medium">
+          <Flame size={18} className="text-hard" aria-hidden="true" /> {streak}-day streak
         </p>
       )}
 
       <div className="flex w-full max-w-sm flex-col gap-2">
         {waitingLabel && onStudyEarly && (
           <button type="button" className={`${btn.secondary} min-h-14 ring-1 ring-brand-200`} onClick={onStudyEarly}>
-            Học sớm
+            Study early
           </button>
         )}
         <Link to="/" className={`${btn.primary} min-h-14 text-center`}>
-          Về trang chính
+          Home
         </Link>
       </div>
     </div>
@@ -72,7 +72,7 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
-      <dd className="whitespace-nowrap text-lg font-bold">{value}</dd>
+      <dd className="whitespace-nowrap text-lg font-semibold">{value}</dd>
       <dt className="text-xs text-ink-soft">{label}</dt>
     </div>
   )

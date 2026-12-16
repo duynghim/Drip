@@ -13,7 +13,7 @@ export function SignInPage() {
       await signInWithGoogle()
     } catch (e) {
       console.error('Google sign-in failed', e)
-      setError('Đăng nhập không thành công. Thử lại nhé.')
+      setError('Sign-in failed. Try again.')
     } finally {
       setBusy(false)
     }
@@ -26,7 +26,7 @@ export function SignInPage() {
           <DripMark size={96} />
         </div>
         <h1 className="mt-5 text-4xl font-bold text-link">Drip</h1>
-        <p className="mt-2 text-ink-soft">Mỗi ngày một ít, nhớ lâu hơn.</p>
+        <p className="mt-2 text-ink-soft">A little every day.</p>
       </div>
       <button
         type="button"
@@ -34,7 +34,7 @@ export function SignInPage() {
         disabled={busy}
         className="min-h-14 w-full max-w-xs rounded-btn bg-brand-700 px-5 font-semibold text-white shadow-lg shadow-brand-700/25 transition active:bg-brand-800 disabled:opacity-60"
       >
-        {busy ? 'Đang mở Google…' : 'Đăng nhập với Google'}
+        {busy ? 'Opening Google…' : 'Sign in with Google'}
       </button>
       {error && <p role="alert" className="text-sm text-again">{error}</p>}
     </div>

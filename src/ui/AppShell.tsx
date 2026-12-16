@@ -14,7 +14,7 @@ export function AppShell() {
   const studying = useMatch('/study/:deckId') !== null
 
   if (auth.status === 'loading') {
-    return <div role="status" aria-label="Đang tải" className="flex min-h-dvh items-center justify-center">
+    return <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center">
         <div className="animate-pulse motion-reduce:animate-none">
           <DripMark size={72} />
         </div>

@@ -14,10 +14,10 @@ const SWIPE_VELOCITY = 600 // px/s: a quick flick also counts
 // Outlined, not filled: four solid colour blocks under the card were too heavy to look at every few seconds.
 // Text uses the *-ink shades so it stays >= 4.5:1 in both themes.
 const BUTTONS: Record<Grade, { label: string; cls: string }> = {
-  [Rating.Again]: { label: 'Lại', cls: 'bg-card text-again-ink ring-2 ring-inset ring-again/60 active:bg-again/10' },
-  [Rating.Hard]: { label: 'Khó', cls: 'bg-card text-hard-ink ring-2 ring-inset ring-hard/60 active:bg-hard/10' },
-  [Rating.Good]: { label: 'Được', cls: 'bg-card text-good-ink ring-2 ring-inset ring-good/60 active:bg-good/10' },
-  [Rating.Easy]: { label: 'Dễ', cls: 'bg-card text-easy-ink ring-2 ring-inset ring-easy/60 active:bg-easy/10' },
+  [Rating.Again]: { label: 'Again', cls: 'bg-card text-again-ink ring-2 ring-inset ring-again/60 active:bg-again/10' },
+  [Rating.Hard]: { label: 'Hard', cls: 'bg-card text-hard-ink ring-2 ring-inset ring-hard/60 active:bg-hard/10' },
+  [Rating.Good]: { label: 'Good', cls: 'bg-card text-good-ink ring-2 ring-inset ring-good/60 active:bg-good/10' },
+  [Rating.Easy]: { label: 'Easy', cls: 'bg-card text-easy-ink ring-2 ring-inset ring-easy/60 active:bg-easy/10' },
 }
 
 /** Which way the card leaves the screen for each answer. `custom` of AnimatePresence carries the grade. */
@@ -54,7 +54,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
   const [shownAt] = useState(Date.now)
   const answered = useRef(false) // guards double answers (swipe + key press in the same frame)
 
-  // Labels for the four buttons ("10 ph", "3 ngày"), computed once per card
+  // Labels for the four buttons ("10m", "3d"), computed once per card
   const [labels] = useState(() => {
     const now = new Date()
     const due = scheduler.previewDue(card.fsrs, now)
@@ -136,12 +136,12 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 24 }}
           >
-            <Face label="Câu hỏi" hidden={flipped} testId="card-front">
+            <Face label="Question" hidden={flipped} testId="card-front">
               <div className="my-auto text-center">
-                <CardMarkdown text={card.front} className="text-2xl font-semibold leading-snug" />
+                <CardMarkdown text={card.front} className="text-2xl font-medium leading-snug" />
               </div>
             </Face>
-            <Face back label="Đáp án" hidden={!flipped} testId="card-back">
+            <Face back label="Answer" hidden={!flipped} testId="card-back">
               <p className="mb-3 line-clamp-2 text-sm text-ink-soft">{card.front.replace(/[#*`>_-]/g, '')}</p>
               <div className={`mb-5 h-1 w-10 rounded-full ${accent.bg}`} />
               <CardMarkdown text={card.back} className="text-lg" />
@@ -171,9 +171,9 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
                   aria-label={`${BUTTONS[grade].label}, ${labels[grade]}`}
                   className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
                 >
-                  <span className="text-base font-bold">{BUTTONS[grade].label}</span>
+                  <span className="text-base font-semibold">{BUTTONS[grade].label}</span>
                   <span className="text-xs font-medium">{labels[grade]}</span>
-                  <span className="sr-only">phím {i + 1}</span>
+                  <span className="sr-only">key {i + 1}</span>
                 </button>
               ))}
             </motion.div>
@@ -182,9 +182,9 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
               key="show"
               type="button"
               onClick={flip}
-              className="min-h-[72px] w-full rounded-2xl bg-brand-700 text-lg font-bold text-white shadow-lg shadow-brand-700/25 active:bg-brand-800"
+              className="min-h-[72px] w-full rounded-2xl bg-brand-700 text-lg font-semibold text-white shadow-lg shadow-brand-700/25 active:bg-brand-800"
             >
-              Hiện đáp án
+              Show answer
             </motion.button>
           )}
         </AnimatePresence>

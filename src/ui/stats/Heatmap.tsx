@@ -17,13 +17,13 @@ export function Heatmap({ counts, todayKey, weeks = 20 }: { counts: ReadonlyMap<
   return (
     <div className="space-y-2">
       <div ref={scroller} className="overflow-x-auto" dir="ltr">
-        <div className="flex w-max gap-1" role="img" aria-label="Biểu đồ số lượt ôn mỗi ngày">
+        <div className="flex w-max gap-1" role="img" aria-label="Reviews per day">
           {cells.map((column, w) => (
             <div key={w} className="flex flex-col gap-1">
               {column.map((cell) => (
                 <div
                   key={cell.day}
-                  title={cell.future ? undefined : `${cell.day}: ${cell.count} lượt`}
+                  title={cell.future ? undefined : `${cell.day}: ${cell.count} reviews`}
                   className={`size-4 rounded-[5px] ${cell.future ? 'bg-transparent' : LEVEL_CLASS[cell.level]}`}
                 />
               ))}
@@ -32,11 +32,11 @@ export function Heatmap({ counts, todayKey, weeks = 20 }: { counts: ReadonlyMap<
         </div>
       </div>
       <div className="flex items-center justify-end gap-1.5 text-xs text-ink-soft" aria-hidden="true">
-        Ít
+        Less
         {LEVEL_CLASS.map((cls) => (
           <span key={cls} className={`size-3 rounded-[3px] ${cls}`} />
         ))}
-        Nhiều
+        More
       </div>
     </div>
   )

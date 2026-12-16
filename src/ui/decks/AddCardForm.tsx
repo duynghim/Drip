@@ -40,10 +40,10 @@ export function AddCardForm({ deck, existing, inSheet = false }: { deck: Deck; e
   return (
     <section className={inSheet ? '' : 'rounded-sheet bg-card p-5 ring-1 ring-line xl:sticky xl:top-8'}>
       <div className={`flex items-center gap-3 ${inSheet ? '-mt-14 mb-2 justify-end' : 'mb-4'}`}>
-        {!inSheet && <h2 className="mr-auto text-lg font-bold">Thêm thẻ</h2>}
+        {!inSheet && <h2 className="mr-auto text-lg font-semibold">Add card</h2>}
         <label className="flex min-h-12 items-center gap-2 text-sm text-ink-soft">
           <input type="checkbox" className="size-5 accent-brand-700" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
-          Xem trước
+          Preview
         </label>
       </div>
       <form
@@ -59,13 +59,13 @@ export function AddCardForm({ deck, existing, inSheet = false }: { deck: Deck; e
           onSubmit={() => void save()}
           preview={preview}
           frontRef={frontRef}
-          frontHint={duplicate ? 'Trùng mặt trước với thẻ đã có.' : null}
+          frontHint={duplicate ? 'A card with this front already exists.' : null}
         />
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="submit" className={btn.primary} disabled={!draft || saving}>
-            Lưu thẻ
+            Save
           </button>
-          {added > 0 && <span className="text-sm text-ink-soft">Đã thêm {added}</span>}
+          {added > 0 && <span className="text-sm text-ink-soft">Added {added}</span>}
         </div>
       </form>
     </section>

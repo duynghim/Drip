@@ -39,7 +39,7 @@ export function CardFields({ idPrefix, values, onChange, onSubmit, onCancel, pre
     <div className="space-y-3" onKeyDown={onKeyDown}>
       <div>
         <label className={label} htmlFor={`${idPrefix}-front`}>
-          Mặt trước
+          Front
         </label>
         <textarea
           id={`${idPrefix}-front`}
@@ -54,7 +54,7 @@ export function CardFields({ idPrefix, values, onChange, onSubmit, onCancel, pre
       </div>
       <div>
         <label className={label} htmlFor={`${idPrefix}-back`}>
-          Mặt sau
+          Back
         </label>
         <textarea
           id={`${idPrefix}-back`}

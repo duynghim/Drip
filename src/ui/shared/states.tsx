@@ -8,7 +8,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
 
 export function ListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div role="status" aria-label="Đang tải" className="space-y-3">
+    <div role="status" aria-label="Loading" className="space-y-3">
       {Array.from({ length: rows }, (_, i) => (
         <Skeleton key={i} className="h-24" />
       ))}
@@ -22,8 +22,8 @@ export function ErrorState({ message }: { message: string }) {
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-card p-8 text-center">
       <AlertCircle className="text-again" size={32} aria-hidden="true" />
       <p className="text-ink-soft">{message}</p>
-      <button type="button" onClick={() => location.reload()} className="min-h-12 rounded-btn bg-brand-50 px-5 font-semibold text-link">
-        Tải lại
+      <button type="button" onClick={() => location.reload()} className="min-h-12 rounded-btn bg-brand-50 px-5 font-medium text-link">
+        Reload
       </button>
     </div>
   )
@@ -35,7 +35,7 @@ export function EmptyState({ icon: Icon = Inbox, title, children }: { icon?: Luc
       <span className="flex size-16 items-center justify-center rounded-full bg-brand-50 text-link">
         <Icon size={28} aria-hidden="true" />
       </span>
-      <h2 className="text-lg font-bold">{title}</h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children && <div className="text-ink-soft">{children}</div>}
     </div>
   )

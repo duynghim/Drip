@@ -24,16 +24,16 @@ export function DecksPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-3xl font-bold">Bộ thẻ</h1>
+        <h1 className="mr-auto text-3xl font-bold">Decks</h1>
         <button className={btn.primary} onClick={() => setCreating(true)}>
-          <Plus size={20} aria-hidden="true" /> Tạo mới
+          <Plus size={20} aria-hidden="true" /> New
         </button>
       </header>
 
       {decks.status === 'loading' && <ListSkeleton />}
-      {decks.status === 'error' && <ErrorState message="Không tải được danh sách deck." />}
+      {decks.status === 'error' && <ErrorState message="Could not load decks." />}
       {decks.status === 'ready' && decks.data.length === 0 && (
-        <EmptyState title="Chưa có bộ thẻ nào" />
+        <EmptyState title="No decks yet" />
       )}
 
       {decks.status === 'ready' && decks.data.length > 0 && (
@@ -48,9 +48,9 @@ export function DecksPage() {
                 >
                   <DeckBadge color={deck.color} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-bold">{deck.name}</p>
+                    <p className="truncate text-base font-semibold">{deck.name}</p>
                     <p className="mt-0.5 text-sm text-ink-soft">
-                      {dueCount > 0 ? `${dueCount} thẻ đến hạn` : 'Không có thẻ đến hạn'}
+                      {dueCount > 0 ? `${dueCount} due` : 'Nothing due'}
                     </p>
                   </div>
                   <ChevronRight className="shrink-0 text-ink-soft" size={22} aria-hidden="true" />

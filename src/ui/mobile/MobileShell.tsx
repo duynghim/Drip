@@ -13,7 +13,7 @@ export function MobileShell() {
               <NavLink
                 to={item.to}
                 end={item.end}
-                className="flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-xs font-medium"
               >
                 {({ isActive }) => (
                   <>

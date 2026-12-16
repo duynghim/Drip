@@ -14,15 +14,15 @@ export function AccountCard() {
         <div className="size-10 rounded-full bg-brand-100" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{user.name ?? 'Bạn'}</p>
+        <p className="truncate font-medium">{user.name ?? 'You'}</p>
         <p className="truncate text-sm text-ink-soft">{user.email}</p>
       </div>
       <button
         type="button"
         onClick={() => void disablePush(user.uid).then(signOut)}
-        className="inline-flex min-h-12 items-center rounded-btn px-3 text-sm font-semibold text-again hover:bg-again/10"
+        className="inline-flex min-h-12 items-center rounded-btn px-3 text-sm font-medium text-again hover:bg-again/10"
       >
-        Đăng xuất
+        Sign out
       </button>
     </div>
   )

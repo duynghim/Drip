@@ -56,8 +56,8 @@ describe('runReminder', () => {
 
 describe('buildMessage', () => {
   it('mentions due and new cards, skipping a zero part', () => {
-    expect(buildMessage(12, 5).body).toBe('Hôm nay còn 12 thẻ cần ôn và 5 thẻ mới.')
-    expect(buildMessage(0, 5).body).toBe('Hôm nay còn 5 thẻ mới.')
-    expect(buildMessage(3, 0).body).toBe('Hôm nay còn 3 thẻ cần ôn.')
+    expect(buildMessage(12, 5).body).toBe('12 due, 5 new cards today')
+    expect(buildMessage(0, 5).body).toBe('5 new cards today')
+    expect(buildMessage(3, 0).body).toBe('3 due cards today')
   })
 })

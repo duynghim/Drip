@@ -31,7 +31,7 @@ export function Dialog({ open, onClose, title, children, wide = false }: DialogP
       {open && (
         <div className="max-h-[88dvh] overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div aria-hidden="true" className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line sm:hidden" />
-          <h2 className="mb-4 text-xl font-bold">{title}</h2>
+          <h2 className="mb-4 text-xl font-semibold">{title}</h2>
           {children}
         </div>
       )}

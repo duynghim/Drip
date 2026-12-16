@@ -2,10 +2,10 @@ import type { CardStatus, StatusFilter } from '../../domain/cardFilter'
 import type { Card } from '../../domain/types'
 
 export const STATUS_LABEL: Record<CardStatus, string> = {
-  new: 'Mới',
-  learning: 'Đang học',
-  review: 'Ôn tập',
-  relearning: 'Học lại',
+  new: 'New',
+  learning: 'Learning',
+  review: 'Review',
+  relearning: 'Relearning',
 }
 
 export const STATUS_BADGE: Record<CardStatus, string> = {
@@ -16,12 +16,12 @@ export const STATUS_BADGE: Record<CardStatus, string> = {
 }
 
 export const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'due', label: 'Đến hạn' },
-  { value: 'new', label: 'Mới' },
-  { value: 'learning', label: 'Đang học' },
-  { value: 'review', label: 'Ôn tập' },
-  { value: 'relearning', label: 'Học lại' },
+  { value: 'all', label: 'All' },
+  { value: 'due', label: 'Due' },
+  { value: 'new', label: 'New' },
+  { value: 'learning', label: 'Learning' },
+  { value: 'review', label: 'Review' },
+  { value: 'relearning', label: 'Relearning' },
 ]
 
 const MINUTE = 60_000
@@ -34,15 +34,15 @@ export interface DueLabel {
   now: boolean
 }
 
-/** "Đến hạn", "Còn 5 phút", "Còn 3 ngày", or a date when far away. New cards have no due date (null). */
+/** "Due", "in 5m", "in 3d", or a date when far away. New cards have no due date (null). */
 export function formatDue(card: Card, now: Date): DueLabel | null {
   if (card.fsrs.state === 0) return null
   const diff = card.fsrs.dueAt.getTime() - now.getTime()
-  if (diff <= 0) return { text: 'Đến hạn', now: true }
-  if (diff < HOUR) return { text: `Còn ${Math.max(1, Math.round(diff / MINUTE))} phút`, now: false }
-  if (diff < DAY) return { text: `Còn ${Math.round(diff / HOUR)} giờ`, now: false }
-  if (diff < 60 * DAY) return { text: `Còn ${Math.round(diff / DAY)} ngày`, now: false }
-  return { text: `Hạn ${card.fsrs.dueAt.toLocaleDateString('vi-VN')}`, now: false }
+  if (diff <= 0) return { text: 'Due', now: true }
+  if (diff < HOUR) return { text: `in ${Math.max(1, Math.round(diff / MINUTE))}m`, now: false }
+  if (diff < DAY) return { text: `in ${Math.round(diff / HOUR)}h`, now: false }
+  if (diff < 60 * DAY) return { text: `in ${Math.round(diff / DAY)}d`, now: false }
+  return { text: `Due ${card.fsrs.dueAt.toLocaleDateString('en-GB')}`, now: false }
 }
 
 /** First line of the text, without the most common markdown symbols, for list rows. */

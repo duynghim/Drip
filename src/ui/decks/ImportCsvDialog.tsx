@@ -10,13 +10,13 @@ import { Dialog } from '../shared/Dialog'
 
 export function ImportCsvDialog({ open, onClose, deck }: { open: boolean; onClose: () => void; deck: Deck }) {
   return (
-    <Dialog open={open} onClose={onClose} title={`Nhập CSV vào "${deck.name}"`} wide>
+    <Dialog open={open} onClose={onClose} title={`Import CSV into "${deck.name}"`} wide>
       {open && <ImportCsv deck={deck} onDone={onClose} />}
     </Dialog>
   )
 }
 
-const DELIMITER_NAME: Record<string, string> = { ',': 'dấu phẩy', '\t': 'tab', ';': 'chấm phẩy', '|': 'gạch đứng' }
+const DELIMITER_NAME: Record<string, string> = { ',': 'comma', '\t': 'tab', ';': 'semicolon', '|': 'pipe' }
 const PREVIEW_ROWS = 5
 
 type Phase = { name: 'edit' } | { name: 'saving' } | { name: 'done'; count: number; synced: boolean } | { name: 'error' }
@@ -83,11 +83,11 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
       <div className="space-y-4">
         {phase.name === 'done' ? (
           <p>
-            Đã thêm <b>{phase.count}</b> thẻ vào deck.{' '}
-            <span className="text-ink-soft">{phase.synced ? 'Đã đồng bộ lên cloud.' : 'Đang đồng bộ lên cloud…'}</span>
+            Added <span className="font-semibold">{phase.count}</span> cards.{' '}
+            <span className="text-ink-soft">{phase.synced ? 'Synced.' : 'Syncing…'}</span>
           </p>
         ) : (
-          <p className="text-again">Có lỗi khi lưu, một phần thẻ có thể chưa được thêm. Xem console để biết chi tiết.</p>
+          <p className="text-again">Saving failed; some cards may be missing. See the console.</p>
         )}
         <div className="flex justify-end">
           <button className={btn.primary} onClick={onDone}>
@@ -99,21 +99,21 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
   }
 
   const headerNames = table && mapping?.hasHeader ? table.rows[0] : null
-  const columnName = (i: number) => headerNames?.[i]?.trim() || `Cột ${i + 1}`
+  const columnName = (i: number) => headerNames?.[i]?.trim() || `Column ${i + 1}`
   const previewRows = table && mapping ? rowsToDrafts(table.rows, mapping).slice(0, PREVIEW_ROWS) : []
 
   return (
     <div className="space-y-5">
       <div className="space-y-2">
         <label className={label} htmlFor="csv-file">
-          File CSV hoặc dán nội dung
+          CSV file or pasted text
         </label>
         <input
           id="csv-file"
           type="file"
           accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
           onChange={(e) => void onFile(e.target.files?.[0])}
-          className="block text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-link"
+          className="block text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-medium file:text-link"
         />
         <textarea
           className={`${input} h-28 font-mono text-xs`}
@@ -130,9 +130,9 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
       {table && mapping && (
         <>
           <div className="flex flex-wrap items-end gap-4">
-            <ColumnSelect id="csv-front" text="Mặt trước" value={mapping.front} columns={columns} name={columnName}
+            <ColumnSelect id="csv-front" text="Front" value={mapping.front} columns={columns} name={columnName}
               onChange={(v) => setMapping({ ...mapping, front: v ?? 0 })} />
-            <ColumnSelect id="csv-back" text="Mặt sau" value={mapping.back} columns={columns} name={columnName}
+            <ColumnSelect id="csv-back" text="Back" value={mapping.back} columns={columns} name={columnName}
               onChange={(v) => setMapping({ ...mapping, back: v ?? 0 })} />
             <ColumnSelect id="csv-tags" text="Tag" value={mapping.tags} columns={columns} name={columnName} optional
               onChange={(v) => setMapping({ ...mapping, tags: v })} />
@@ -142,26 +142,26 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
                 checked={mapping.hasHeader}
                 onChange={(e) => setMapping({ ...mapping, hasHeader: e.target.checked })}
               />
-              Dòng đầu là tiêu đề
+              First row is a header
             </label>
           </div>
 
           <p className="text-sm text-ink-soft">
-            Phân cách: {DELIMITER_NAME[table.delimiter] ?? JSON.stringify(table.delimiter)} · {columns} cột
+            Delimiter: {DELIMITER_NAME[table.delimiter] ?? JSON.stringify(table.delimiter)} · {columns} columns
           </p>
           {table.errors.length > 0 && (
             <p className="text-sm text-warn">
-              File có chỗ lỗi định dạng ({table.errors.length}), ví dụ: {table.errors[0]}
+              {table.errors.length} format errors, e.g. {table.errors[0]}
             </p>
           )}
-          {columns < 2 && <p className="text-sm text-again">Cần ít nhất 2 cột (mặt trước, mặt sau).</p>}
+          {columns < 2 && <p className="text-sm text-again">Needs at least 2 columns (front, back).</p>}
 
           <div className="overflow-x-auto rounded-xl border border-brand-100">
             <table className="w-full table-fixed text-left text-sm">
               <thead className="bg-surface text-ink-soft">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Mặt trước</th>
-                  <th className="px-3 py-2 font-medium">Mặt sau</th>
+                  <th className="px-3 py-2 font-medium">Front</th>
+                  <th className="px-3 py-2 font-medium">Back</th>
                   <th className="w-32 px-3 py-2 font-medium">Tag</th>
                 </tr>
               </thead>
@@ -180,12 +180,12 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
           <p className="text-sm">
             {plan ? (
               <>
-                Sẽ thêm <b>{plan.cards.length}</b> thẻ
-                {plan.duplicates > 0 && <> · bỏ {plan.duplicates} thẻ trùng</>}
-                {plan.invalid > 0 && <> · bỏ {plan.invalid} dòng thiếu mặt trước/sau hoặc quá dài</>}
+                Will add <span className="font-semibold">{plan.cards.length}</span> cards
+                {plan.duplicates > 0 && <> · skip {plan.duplicates} duplicates</>}
+                {plan.invalid > 0 && <> · skip {plan.invalid} invalid rows</>}
               </>
             ) : (
-              'Đang kiểm tra thẻ trùng…'
+              'Checking duplicates…'
             )}
           </p>
         </>
@@ -193,14 +193,14 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
 
       <div className="flex justify-end gap-2">
         <button className={btn.ghost} onClick={onDone}>
-          Hủy
+          Cancel
         </button>
         <button
           className={btn.primary}
           disabled={!plan || plan.cards.length === 0 || columns < 2 || phase.name === 'saving'}
           onClick={() => void runImport()}
         >
-          {phase.name === 'saving' ? 'Đang nhập…' : `Nhập ${plan?.cards.length ?? 0} thẻ`}
+          {phase.name === 'saving' ? 'Importing…' : `Import ${plan?.cards.length ?? 0} cards`}
         </button>
       </div>
     </div>
@@ -227,7 +227,7 @@ function ColumnSelect(props: {
         value={props.value ?? ''}
         onChange={(e) => props.onChange(e.target.value === '' ? null : Number(e.target.value))}
       >
-        {props.optional && <option value="">Không có</option>}
+        {props.optional && <option value="">None</option>}
         {Array.from({ length: props.columns }, (_, i) => (
           <option key={i} value={i}>
             {props.name(i)}

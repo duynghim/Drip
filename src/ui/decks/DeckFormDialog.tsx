@@ -19,7 +19,7 @@ interface Props {
 
 export function DeckFormDialog({ open, onClose, deck, onCreated, defaultColor = 1 }: Props) {
   return (
-    <Dialog open={open} onClose={onClose} title={deck ? 'Sửa bộ thẻ' : 'Bộ thẻ mới'}>
+    <Dialog open={open} onClose={onClose} title={deck ? 'Edit deck' : 'New deck'}>
       {/* Remount on open so the form starts from the current deck values */}
       {open && <DeckForm deck={deck} onDone={onClose} onCreated={onCreated} defaultColor={defaultColor} />}
     </Dialog>
@@ -62,7 +62,7 @@ function DeckForm({
     <form onSubmit={submit} className="space-y-4">
       <div>
         <label className={label} htmlFor="deck-name">
-          Tên bộ thẻ
+          Name
         </label>
         <input
           id="deck-name"
@@ -76,7 +76,7 @@ function DeckForm({
       </div>
 
       <div>
-        <span className={label}>Màu</span>
+        <span className={label}>Color</span>
         <div className="grid grid-cols-7 gap-1.5">
           {DECK_COLOR_KEYS.map((key) => (
             <button
@@ -95,7 +95,7 @@ function DeckForm({
 
       <div>
         <label className={label} htmlFor="deck-new">
-          Thẻ mới mỗi ngày
+          New cards per day
         </label>
         <input
           id="deck-new"
@@ -111,10 +111,10 @@ function DeckForm({
 
       <div className="flex justify-end gap-2 pt-2">
         <button type="button" className={btn.ghost} onClick={onDone}>
-          Hủy
+          Cancel
         </button>
         <button type="submit" className={btn.primary} disabled={!valid}>
-          {deck ? 'Lưu' : 'Tạo bộ thẻ'}
+          {deck ? 'Save' : 'Create'}
         </button>
       </div>
     </form>

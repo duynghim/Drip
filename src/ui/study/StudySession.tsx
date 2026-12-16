@@ -100,11 +100,11 @@ export function StudySession({ deck }: { deck: Deck }) {
   return (
     <div className="mx-auto flex h-dvh max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-2 px-2 py-2">
-        <Link to="/" aria-label="Thoát" className="flex size-12 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100">
+        <Link to="/" aria-label="Exit" className="flex size-12 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100">
           <X size={26} aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-center text-sm font-semibold">{deck.name}</p>
+          <p className="truncate text-center text-sm font-medium">{deck.name}</p>
           <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${accent.bg}`} style={{ width: `${progress * 100}%` }} />
           </div>
@@ -113,7 +113,7 @@ export function StudySession({ deck }: { deck: Deck }) {
           type="button"
           onClick={handleUndo}
           disabled={undoCount === 0}
-          aria-label="Hoàn tác"
+          aria-label="Undo"
           className="flex size-12 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100 disabled:opacity-40"
         >
           <Undo2 size={24} aria-hidden="true" />
@@ -121,13 +121,13 @@ export function StudySession({ deck }: { deck: Deck }) {
       </header>
 
       {cards.status === 'error' || counts.status === 'error' ? (
-        <div className="m-4"><ErrorState message="Không tải được thẻ." /></div>
+        <div className="m-4"><ErrorState message="Could not load cards." /></div>
       ) : !queue ? (
         <div className="m-4 flex-1"><Skeleton className="h-full min-h-64 rounded-sheet" /></div>
       ) : current ? (
         <>
           <p className="px-6 py-2 text-center text-sm font-medium text-ink-soft" data-testid="remaining">
-            Còn {Math.max(remaining, 1)} thẻ
+            {Math.max(remaining, 1)} left
           </p>
           {/* Only the current card is mounted; the key resets flip state and timer for every new card or review */}
           <AnimatePresence mode="popLayout" custom={exitGrade} initial={false}>

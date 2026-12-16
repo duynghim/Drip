@@ -31,10 +31,10 @@ export function BackupSection() {
       await downloadText(serializeBackup(data, now), `drip-backup-${stamp}.json`, 'application/json')
       markBackupDone(now)
       setLast(now)
-      setMessage(`Đã xuất ${data.decks.length} deck, ${data.cards.length} thẻ, ${data.reviews.length} lượt ôn.`)
+      setMessage(`Exported ${data.decks.length} decks, ${data.cards.length} cards, ${data.reviews.length} reviews.`)
     } catch (e) {
       console.error('[backup] export failed', e)
-      setError('Xuất sao lưu thất bại, thử lại sau.')
+      setError('Backup export failed.')
     } finally {
       setBusy(false)
     }
@@ -48,7 +48,7 @@ export function BackupSection() {
       const data = parseBackup(await file.text())
       setRestore({ phase: 'ready', data, empty: await isAccountEmpty(uid) })
     } catch (e) {
-      setError(e instanceof BackupError ? e.message : 'Không đọc được file.')
+      setError(e instanceof BackupError ? e.message : 'Could not read the file.')
       if (!(e instanceof BackupError)) console.error('[backup] read failed', e)
     }
   }
@@ -60,52 +60,52 @@ export function BackupSection() {
       setRestore({ phase: 'done' })
     } catch (e) {
       console.error('[backup] restore failed', e)
-      setError('Khôi phục dừng giữa chừng (mất mạng hoặc bị từ chối). Dữ liệu đã ghi vẫn còn; thử lại sau khi xoá deck vừa khôi phục.')
+      setError('Restore stopped halfway. Delete the restored decks, then try again.')
       setRestore({ phase: 'idle' })
     }
   }
 
   return (
     <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
-      <h2 className="text-lg font-bold">Sao lưu</h2>
+      <h2 className="text-lg font-semibold">Backup</h2>
       <p className="text-sm text-ink-soft">
-        {last ? `Gần nhất: ${last.toLocaleDateString('vi-VN')}.` : 'Chưa sao lưu lần nào.'}
+        {last ? `Last: ${last.toLocaleDateString('en-GB')}` : 'Never backed up'}
       </p>
       <button type="button" className={btn.primary} disabled={busy} onClick={() => void exportAll()}>
-        {busy ? 'Đang xuất…' : 'Xuất sao lưu (JSON)'}
+        {busy ? 'Exporting…' : 'Export backup (JSON)'}
       </button>
 
       <div className="border-t border-brand-100 pt-4">
-        <p className="mb-2 font-medium">Khôi phục từ file</p>
+        <p className="mb-2 font-medium">Restore from file</p>
         {restore.phase === 'idle' && (
           <input
             type="file"
             accept="application/json,.json"
-            className="block w-full text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-link"
+            className="block w-full text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-medium file:text-link"
             onChange={(e) => void pickFile(e.target.files?.[0])}
           />
         )}
         {restore.phase === 'ready' && (
           <div className="space-y-3">
             <p className="text-sm">
-              File có {restore.data.decks.length} deck, {restore.data.cards.length} thẻ, {restore.data.reviews.length} lượt ôn.
+              {restore.data.decks.length} decks, {restore.data.cards.length} cards, {restore.data.reviews.length} reviews.
             </p>
             {restore.empty ? (
               <div className="flex gap-2">
                 <button type="button" className={btn.primary} onClick={() => void runRestore(restore.data)}>
-                  Khôi phục
+                  Restore
                 </button>
                 <button type="button" className={btn.ghost} onClick={() => setRestore({ phase: 'idle' })}>
-                  Huỷ
+                  Cancel
                 </button>
               </div>
             ) : (
               <>
                 <p className="text-sm text-again">
-                  Chỉ khôi phục được vào tài khoản trống.
+                  Restore only works on an empty account.
                 </p>
                 <button type="button" className={btn.ghost} onClick={() => setRestore({ phase: 'idle' })}>
-                  Đóng
+                  Close
                 </button>
               </>
             )}
@@ -113,10 +113,10 @@ export function BackupSection() {
         )}
         {restore.phase === 'running' && (
           <p className="text-sm text-ink-soft">
-            Đang khôi phục… {restore.progress.done}/{restore.progress.total}
+            Restoring… {restore.progress.done}/{restore.progress.total}
           </p>
         )}
-        {restore.phase === 'done' && <p className="text-sm font-medium text-link">Khôi phục xong.</p>}
+        {restore.phase === 'done' && <p className="text-sm font-medium text-link">Restore complete.</p>}
       </div>
 
       {message && <p className="text-sm font-medium text-link">{message}</p>}

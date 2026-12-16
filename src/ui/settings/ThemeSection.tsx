@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { getTheme, setTheme, type ThemeChoice } from '../shared/theme'
 
 const OPTIONS: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
-  { value: 'system', label: 'Tự động', icon: Monitor },
-  { value: 'light', label: 'Sáng', icon: Sun },
-  { value: 'dark', label: 'Tối', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
 ]
 
 export function ThemeSection() {
@@ -13,8 +13,8 @@ export function ThemeSection() {
 
   return (
     <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
-      <h2 className="text-lg font-bold">Giao diện</h2>
-      <div role="radiogroup" aria-label="Giao diện" className="grid grid-cols-3 gap-2 rounded-2xl bg-brand-50 p-1.5">
+      <h2 className="text-lg font-semibold">Appearance</h2>
+      <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-2 rounded-2xl bg-brand-50 p-1.5">
         {OPTIONS.map(({ value, label, icon: Icon }) => (
           <button
             key={value}
@@ -25,7 +25,7 @@ export function ThemeSection() {
               setTheme(value)
               setChoice(value)
             }}
-            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-semibold ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium ${
               choice === value ? 'bg-card text-link shadow-sm' : 'text-ink-soft'
             }`}
           >

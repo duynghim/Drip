@@ -28,12 +28,12 @@ export type ReminderResult =
   | { status: 'sent'; due: number; fresh: number; devices: number; delivered: number }
   | { status: 'failed'; devices: number }
 
-/** User-facing text (Vietnamese on purpose). */
+/** User-facing notification text. */
 export function buildMessage(due: number, fresh: number): ReminderMessage {
   const parts: string[] = []
-  if (due > 0) parts.push(`${due} thẻ cần ôn`)
-  if (fresh > 0) parts.push(`${fresh} thẻ mới`)
-  return { title: 'Tới giờ ôn bài 💧', body: `Hôm nay còn ${parts.join(' và ')}.`, route: '/' }
+  if (due > 0) parts.push(`${due} due`)
+  if (fresh > 0) parts.push(`${fresh} new`)
+  return { title: 'Time to review', body: `${parts.join(', ')} cards today`, route: '/' }
 }
 
 /**

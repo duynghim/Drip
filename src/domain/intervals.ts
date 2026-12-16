@@ -2,10 +2,10 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-/** One decimal, Vietnamese decimal comma, no trailing ",0" (1.5 -> "1,5", 2.0 -> "2"). */
+/** One decimal, no trailing ".0" (1.5 -> "1.5", 2.0 -> "2"). */
 function decimal(value: number): string {
   const rounded = Math.round(value * 10) / 10
-  return String(rounded).replace('.', ',')
+  return String(rounded)
 }
 
 /**
@@ -13,21 +13,21 @@ function decimal(value: number): string {
  * Months are 30 days and years 365, like Anki: precise enough for a hint.
  */
 export function formatInterval(ms: number): string {
-  if (ms < MINUTE) return '<1 phút'
-  if (ms < HOUR) return `${Math.round(ms / MINUTE)} phút`
-  if (ms < DAY) return `${Math.round(ms / HOUR)} giờ`
+  if (ms < MINUTE) return '<1m'
+  if (ms < HOUR) return `${Math.round(ms / MINUTE)}m`
+  if (ms < DAY) return `${Math.round(ms / HOUR)}h`
   const days = ms / DAY
-  if (days < 30) return `${Math.round(days)} ngày`
-  if (days < 365) return `${decimal(days / 30)} tháng`
-  return `${decimal(days / 365)} năm`
+  if (days < 30) return `${Math.round(days)}d`
+  if (days < 365) return `${decimal(days / 30)}mo`
+  return `${decimal(days / 365)}y`
 }
 
-/** "3 phút", "1 giờ 5 phút": total time spent in a session. */
+/** "3 min", "1 h 5 min": total time spent in a session. */
 export function formatDuration(ms: number): string {
   const totalMinutes = Math.round(ms / MINUTE)
-  if (totalMinutes < 1) return `${Math.max(1, Math.round(ms / 1000))} giây`
+  if (totalMinutes < 1) return `${Math.max(1, Math.round(ms / 1000))} sec`
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
-  if (hours === 0) return `${minutes} phút`
-  return minutes === 0 ? `${hours} giờ` : `${hours} giờ ${minutes} phút`
+  if (hours === 0) return `${minutes} min`
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`
 }

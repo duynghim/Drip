@@ -28,24 +28,24 @@ export function DeckSummary({ deck, counts }: { deck: Deck; counts: StatusCounts
       <p className="text-6xl font-bold tracking-tight" data-testid="deck-today">
         {today ?? '–'}
       </p>
-      <p className="mt-1 text-lg">thẻ hôm nay</p>
+      <p className="mt-1 text-lg">cards for today</p>
 
       <dl className="mt-7 grid grid-cols-3 divide-x divide-line">
-        <Stat icon={CircleDashed} tone="text-ink-soft" value={counts?.notStudied} label="Chưa học" />
-        <Stat icon={Clock} tone="text-brand-600" value={counts?.learning} label="Đang học" />
-        <Stat icon={GraduationCap} tone="text-good" value={counts?.mastered} label="Đã thuộc" />
+        <Stat icon={CircleDashed} tone="text-ink-soft" value={counts?.notStudied} label="Not studied" />
+        <Stat icon={Clock} tone="text-brand-600" value={counts?.learning} label="Learning" />
+        <Stat icon={GraduationCap} tone="text-good" value={counts?.mastered} label="Mastered" />
       </dl>
 
       {today === 0 ? (
-        <span className="mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl bg-brand-50 text-lg font-semibold text-ink-soft">
-          Xong hôm nay
+        <span className="mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl bg-brand-50 text-lg font-medium text-ink-soft">
+          Done for today
         </span>
       ) : (
         <Link
           to={`/study/${deck.id}`}
-          className="mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl bg-brand-700 text-lg font-bold text-white active:bg-brand-800"
+          className="mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl bg-brand-700 text-lg font-semibold text-white active:bg-brand-800"
         >
-          Ôn thẻ
+          Study cards
         </Link>
       )}
     </section>
@@ -57,7 +57,7 @@ function Stat({ icon: Icon, tone, value, label }: { icon: LucideIcon; tone: stri
     // dt before dd in the DOM for screen readers, number shown on top
     <div className="flex flex-col-reverse items-center gap-1 px-1">
       <dt className="text-sm">{label}</dt>
-      <dd className="flex items-center gap-2 text-2xl font-bold">
+      <dd className="flex items-center gap-2 text-2xl font-semibold">
         <Icon size={24} className={tone} aria-hidden="true" />
         {value ?? '–'}
       </dd>

@@ -7,9 +7,9 @@ export function ForecastChart({ counts, todayKey }: { counts: number[]; todayKey
 
   return (
     <figure>
-      <div className="flex h-36 items-end gap-0.5" role="img" aria-label={`Dự báo thẻ đến hạn ${counts.length} ngày tới, tổng ${total}`}>
+      <div className="flex h-36 items-end gap-0.5" role="img" aria-label={`Cards due over the next ${counts.length} days, ${total} in total`}>
         {counts.map((count, i) => (
-          <div key={i} className="flex h-full flex-1 flex-col justify-end" title={`${addDaysLabel(todayKey, i)}: ${count} thẻ`}>
+          <div key={i} className="flex h-full flex-1 flex-col justify-end" title={`${addDaysLabel(todayKey, i)}: ${count} cards`}>
             <div
               className={`w-full rounded-t-sm ${i === 0 ? 'bg-brand-800' : 'bg-brand-400'}`}
               style={{ height: `${(count / max) * 100}%`, minHeight: count > 0 ? 2 : 0 }}
@@ -18,8 +18,8 @@ export function ForecastChart({ counts, todayKey }: { counts: number[]; todayKey
         ))}
       </div>
       <figcaption className="mt-2 flex justify-between text-xs text-ink-soft">
-        <span>Hôm nay</span>
-        <span>{counts.length} ngày tới · cao nhất {max} thẻ</span>
+        <span>Today</span>
+        <span>Next {counts.length} days · peak {max}</span>
       </figcaption>
     </figure>
   )

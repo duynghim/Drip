@@ -42,9 +42,9 @@ export function StudyHome() {
         <DripMark size={40} />
         <h1 className="mr-auto text-2xl font-bold">Drip</h1>
         <p
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-bold ring-1 ring-line"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold ring-1 ring-line"
           data-testid="streak"
-          aria-label={`${streak} ngày liên tiếp`}
+          aria-label={`${streak}-day streak`}
         >
           <Flame size={18} className="text-hard" aria-hidden="true" /> {streak}
         </p>
@@ -54,20 +54,20 @@ export function StudyHome() {
         <div aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full bg-card/50" />
         {totalRemaining === 0 && deckIds.length > 0 ? (
           <>
-            <p className="text-2xl font-bold">{todayDone > 0 ? 'Xong hết hôm nay!' : 'Không có thẻ cần ôn'}</p>
+            <p className="text-2xl font-semibold">{todayDone > 0 ? 'All done for today!' : 'Nothing to review'}</p>
             <p className="mt-1 text-sm font-medium text-ink-soft">
-              Đã ôn <span data-testid="today-count">{todayDone}</span> thẻ
+              Reviewed <span data-testid="today-count">{todayDone}</span> cards
             </p>
           </>
         ) : (
           <>
-            <p className="text-sm font-medium text-ink-soft">Cần ôn hôm nay</p>
+            <p className="text-sm font-medium text-ink-soft">Due today</p>
             <p className="mt-1 text-5xl font-bold text-link">
               {totalRemaining ?? '–'}
-              <span className="ml-2 text-lg font-semibold text-ink-soft">thẻ</span>
+              <span className="ml-2 text-lg font-medium text-ink-soft">cards</span>
             </p>
             <p className="mt-2 text-sm font-medium text-ink-soft">
-              Đã ôn <span data-testid="today-count">{todayDone}</span> thẻ
+              Reviewed <span data-testid="today-count">{todayDone}</span> cards
             </p>
           </>
         )}
@@ -75,24 +75,24 @@ export function StudyHome() {
 
       {isBackupOverdue() && (
         <Link to="/settings" className="flex min-h-12 items-center rounded-2xl bg-hard/15 px-4 py-3 text-sm font-medium">
-          Đã hơn 30 ngày chưa sao lưu. Chạm để xuất file sao lưu.
+          No backup in 30 days. Tap to export.
         </Link>
       )}
 
       {decks.status === 'loading' && <ListSkeleton />}
-      {decks.status === 'error' && <ErrorState message="Không tải được danh sách deck." />}
+      {decks.status === 'error' && <ErrorState message="Could not load decks." />}
 
       {decks.status === 'ready' && decks.data.length === 0 && (
-        <EmptyState title="Chưa có bộ thẻ nào">
+        <EmptyState title="No decks yet">
           <Link to="/decks" className={`${btn.primary} mt-2`}>
-            Tạo bộ thẻ
+            Create a deck
           </Link>
         </EmptyState>
       )}
 
       {decks.status === 'ready' && decks.data.length > 0 && (
         <>
-          <h2 className="px-1 pt-1 text-lg font-bold">Bộ thẻ của bạn</h2>
+          <h2 className="px-1 pt-1 text-lg font-semibold">Your decks</h2>
           <ul className="space-y-3">
             {decks.data.map((deck) => (
               <li key={deck.id}>
@@ -153,14 +153,14 @@ function DeckTile({
     >
       <DeckBadge color={deck.color} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-base font-bold">{deck.name}</p>
+        <p className="truncate text-base font-semibold">{deck.name}</p>
         <p className="mt-0.5 text-sm text-ink-soft">
-          {remaining === null ? 'Đang tải…' : remaining > 0 ? `${remaining} thẻ cần ôn` : done > 0 ? `Xong hôm nay · ${done} thẻ` : 'Chưa có thẻ cần ôn'}
+          {remaining === null ? 'Loading…' : remaining > 0 ? `${remaining} to review` : done > 0 ? `Done · ${done} reviewed` : 'Nothing due'}
         </p>
         <div
           className="mt-2.5 h-2 overflow-hidden rounded-full bg-brand-100"
           role="progressbar"
-          aria-label={`Tiến độ hôm nay: ${deck.name}`}
+          aria-label={`Today's progress: ${deck.name}`}
           aria-valuenow={Math.round((total === 0 ? 0 : done / total) * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -171,11 +171,11 @@ function DeckTile({
       {/* Only a deck with cards left gets the strong play affordance; the rest stay quiet */}
       {hasWork ? (
         <span className={`flex size-12 shrink-0 items-center justify-center rounded-full text-white ${color.bg}`}>
-          <Play size={22} fill="currentColor" aria-label="Học" />
+          <Play size={22} fill="currentColor" aria-label="Study" />
         </span>
       ) : (
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ink-soft">
-          <Check size={22} strokeWidth={2.5} aria-label="Không còn thẻ" />
+          <Check size={22} strokeWidth={2.5} aria-label="Nothing due" />
         </span>
       )}
     </Link>

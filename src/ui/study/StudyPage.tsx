@@ -9,23 +9,23 @@ export function StudyPage() {
   const { deckId } = useParams()
   const decks = useDecks()
 
-  if (decks.status === 'loading') return <Centered>Đang tải…</Centered>
-  if (decks.status === 'error') return <Centered>Không tải được deck. Thử tải lại trang.</Centered>
+  if (decks.status === 'loading') return <Centered>Loading…</Centered>
+  if (decks.status === 'error') return <Centered>Could not load the deck.</Centered>
 
   const deck = decks.data.find((d) => d.id === deckId)
   if (!deck) {
     return (
       <Centered>
-        <p>Không tìm thấy deck này.</p>
+        <p>Deck not found.</p>
         <Link to="/" className={`${btn.primary} mt-4 inline-block`}>
-          Về trang chính
+          Home
         </Link>
       </Centered>
     )
   }
 
   return (
-    <Suspense fallback={<Centered>Đang tải…</Centered>}>
+    <Suspense fallback={<Centered>Loading…</Centered>}>
       <StudySession key={deck.id} deck={deck} />
     </Suspense>
   )

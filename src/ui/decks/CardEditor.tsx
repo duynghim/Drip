@@ -59,29 +59,29 @@ export function CardEditor({ card, decks, onDone }: { card: Card; decks: Deck[];
         </div>
         <label className="mb-2.5 flex items-center gap-2 text-sm text-ink-soft">
           <input type="checkbox" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
-          Xem trước
+          Preview
         </label>
         <div className="ml-auto flex items-center gap-2">
           {confirmDelete ? (
             <>
-              <span className="text-sm text-again">Xóa thẻ này?</span>
+              <span className="text-sm text-again">Delete this card?</span>
               <button type="button" className={btn.dangerSolid} onClick={remove}>
-                Xóa
+                Delete
               </button>
               <button type="button" className={btn.ghost} onClick={() => setConfirmDelete(false)}>
-                Thôi
+                Keep
               </button>
             </>
           ) : (
             <>
               <button type="button" className={btn.danger} onClick={() => setConfirmDelete(true)}>
-                Xóa
+                Delete
               </button>
               <button type="button" className={btn.ghost} onClick={onDone}>
-                Hủy
+                Cancel
               </button>
               <button type="button" className={btn.primary} onClick={save} disabled={!draft}>
-                Lưu
+                Save
               </button>
             </>
           )}

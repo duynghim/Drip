@@ -13,7 +13,7 @@ import type { StatusCounts } from './DeckSummary'
 // Rendering thousands of rows at once is slow; show a page and grow on demand
 const PAGE = 100
 
-const CHIP = 'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-semibold'
+const CHIP = 'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-medium'
 
 interface Props {
   cards: Card[]
@@ -46,10 +46,10 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
 
   return (
     <section className="space-y-4">
-      <h2 className="px-1 text-xl font-bold">Thẻ trong bộ ({total})</h2>
+      <h2 className="px-1 text-xl font-semibold">Cards in deck ({total})</h2>
 
       <div className="space-y-3 px-1">
-        <div className="flex h-2.5 overflow-hidden rounded-full bg-ink/8" role="img" aria-label={`${counts.mastered} đã thuộc, ${counts.learning} đang học, ${counts.notStudied} chưa học`}>
+        <div className="flex h-2.5 overflow-hidden rounded-full bg-ink/8" role="img" aria-label={`${counts.mastered} mastered, ${counts.learning} learning, ${counts.notStudied} not studied`}>
           {total > 0 && (
             <>
               <div className="bg-good" style={{ width: `${(counts.mastered / total) * 100}%` }} />
@@ -57,10 +57,10 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
             </>
           )}
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-hidden="true">
-          <Legend dot="bg-good" value={counts.mastered} label="Đã thuộc" />
-          <Legend dot="bg-brand-500" value={counts.learning} label="Đang học" />
-          <Legend dot="bg-ink/10" value={counts.notStudied} label="Chưa học" />
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-hidden="true">
+          <Legend dot="bg-good" value={counts.mastered} label="Mastered" />
+          <Legend dot="bg-brand-500" value={counts.learning} label="Learning" />
+          <Legend dot="bg-ink/10" value={counts.notStudied} label="Not studied" />
         </ul>
       </div>
 
@@ -68,18 +68,18 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
         <button
           type="button"
           onClick={() => setOldestFirst((v) => !v)}
-          className="flex h-11 items-center gap-2 rounded-full pr-4 pl-2 text-sm font-semibold text-ink-soft hover:bg-brand-50"
+          className="flex h-11 items-center gap-2 rounded-full pr-4 pl-2 text-sm font-medium text-ink-soft hover:bg-brand-50"
         >
           <ArrowDownUp size={20} aria-hidden="true" />
-          <span className="rounded-full bg-ink/5 px-3 py-1.5 text-ink">{oldestFirst ? 'Cũ nhất' : 'Mới nhất'}</span>
+          <span className="rounded-full bg-ink/5 px-3 py-1.5 text-ink">{oldestFirst ? 'Oldest' : 'Newest'}</span>
         </button>
         <button
           type="button"
           onClick={() => setFilterOpen(true)}
-          className="ml-auto flex h-11 items-center gap-2 rounded-full pr-2 pl-4 text-sm font-semibold hover:bg-brand-50"
+          className="ml-auto flex h-11 items-center gap-2 rounded-full pr-2 pl-4 text-sm font-medium hover:bg-brand-50"
         >
           <span className={`rounded-full px-3 py-1.5 ${status === 'all' ? 'bg-ink/5 text-ink' : 'bg-brand-100 text-link'}`}>
-            {status === 'all' ? 'Lọc' : filterLabel}
+            {status === 'all' ? 'Filters' : filterLabel}
           </span>
           <ListFilter size={20} className="text-ink-soft" aria-hidden="true" />
         </button>
@@ -91,7 +91,7 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
             type="search"
             autoFocus
             className={`${inlineInput} w-full pr-12`}
-            placeholder="Tìm thẻ"
+            placeholder="Search"
             value={text}
             onChange={(e) => {
               setText(e.target.value)
@@ -100,7 +100,7 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
           />
           <button
             type="button"
-            aria-label="Đóng tìm kiếm"
+            aria-label="Close search"
             onClick={() => {
               setText('')
               onCloseSearch()
@@ -113,9 +113,9 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
       )}
 
       {total === 0 ? (
-        <p className="py-10 text-center text-ink-soft">Chưa có thẻ.</p>
+        <p className="py-10 text-center text-ink-soft">No cards yet.</p>
       ) : filtered.length === 0 ? (
-        <p className="py-10 text-center text-ink-soft">Không có thẻ nào khớp.</p>
+        <p className="py-10 text-center text-ink-soft">No matching cards.</p>
       ) : (
         <ul className="space-y-3">
           {visible.map((card) => {
@@ -143,7 +143,7 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
                   </button>
                   <button
                     type="button"
-                    aria-label="Sửa thẻ"
+                    aria-label="Edit card"
                     onClick={toggle}
                     className="flex size-12 shrink-0 items-center justify-center rounded-full text-ink hover:bg-brand-50"
                   >
@@ -164,13 +164,13 @@ export function CardTable({ cards, decks, counts, searchOpen, onCloseSearch }: P
       {filtered.length > shown && (
         <div className="text-center">
           <button className={btn.ghost} onClick={() => setShown((n) => n + PAGE)}>
-            Hiện thêm ({filtered.length - shown} thẻ nữa)
+            Show more ({filtered.length - shown})
           </button>
         </div>
       )}
 
-      <Dialog open={filterOpen} onClose={() => setFilterOpen(false)} title="Lọc">
-        <ul className="-mx-2 space-y-1" role="radiogroup" aria-label="Lọc theo trạng thái">
+      <Dialog open={filterOpen} onClose={() => setFilterOpen(false)} title="Filters">
+        <ul className="-mx-2 space-y-1" role="radiogroup" aria-label="Filter by status">
           {FILTER_OPTIONS.map((o) => (
             <li key={o.value}>
               <button
@@ -200,13 +200,13 @@ function Legend({ dot, value, label }: { dot: string; value: number; label: stri
     <li className="flex items-center gap-1.5">
       <span className={`size-3 rounded-full ${dot}`} />
       <span>
-        <b className="font-semibold">{value}</b> {label}
+        <span className="font-medium">{value}</span> {label}
       </span>
     </li>
   )
 }
 
-/** Current time, refreshed every `intervalMs` (for "Còn 5 phút" labels). */
+/** Current time, refreshed every `intervalMs` (for "in 5m" labels). */
 function useNow(intervalMs: number): Date {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {

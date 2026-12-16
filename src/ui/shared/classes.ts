@@ -2,7 +2,7 @@
 export const btn = {
   primary:
     'inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800 disabled:opacity-50 disabled:hover:bg-brand-700',
-  secondary: 'inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-brand-50 px-5 font-semibold text-link hover:bg-brand-100 disabled:opacity-50',
+  secondary: 'inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-brand-50 px-5 font-medium text-link hover:bg-brand-100 disabled:opacity-50',
   ghost: 'inline-flex min-h-12 items-center justify-center rounded-btn px-4 font-medium text-ink-soft hover:bg-brand-50 disabled:opacity-50',
   danger: 'inline-flex min-h-12 items-center justify-center rounded-btn px-4 font-medium text-again hover:bg-again/10 disabled:opacity-50',
   dangerSolid: 'inline-flex min-h-12 items-center justify-center rounded-btn bg-again px-5 font-semibold text-white hover:bg-again/90 disabled:opacity-50',
