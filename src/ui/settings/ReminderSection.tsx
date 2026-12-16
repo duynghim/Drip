@@ -28,11 +28,11 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
   const save = (next: ReminderSettings) => saveReminderSettings(uid, next)
 
   async function toggle(enabled: boolean) {
-    setMessage(null)
+    setMessage('Working: started…')
     if (enabled && isNative) {
       setBusy(true)
       try {
-        const result = await enablePush(uid)
+        const result = await enablePush(uid, (name) => setMessage(`Working: ${name}…`))
         if (result === 'denied') {
           setMessage('Notifications are blocked. Allow them for Drip in Android settings.')
           return
@@ -45,9 +45,11 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
         setBusy(false)
       }
     }
+    setMessage('Working: saving…')
     // The local write shows at once; a server rejection (e.g. rules not deployed) would silently flip the switch back
-    save({ ...settings, enabled }).synced.catch((error: unknown) =>
-      setMessage(`Could not save the setting (${error instanceof Error ? error.message : 'unknown error'}).`),
+    save({ ...settings, enabled }).synced.then(
+      () => setMessage(enabled ? 'Reminder on.' : null),
+      (error: unknown) => setMessage(`Could not save the setting (${error instanceof Error ? error.message : 'unknown error'}).`),
     )
   }
 
@@ -103,7 +105,7 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
         </button>
       )}
 
-      {message && <p className="text-sm text-again">{message}</p>}
+      {message && <p className={`text-sm ${/^(Working|Reminder on)/.test(message) ? 'text-ink-soft' : 'text-again'}`}>{message}</p>}
     </>
   )
 }
