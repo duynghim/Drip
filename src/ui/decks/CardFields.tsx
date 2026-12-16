@@ -67,7 +67,7 @@ export function CardFields({ idPrefix, values, onChange, onSubmit, onCancel, pre
       </div>
       <div>
         <label className={label} htmlFor={`${idPrefix}-tags`}>
-          Tag <span className="font-normal">(cách nhau bằng dấu cách hoặc dấu phẩy)</span>
+          Tag
         </label>
         <input
           id={`${idPrefix}-tags`}

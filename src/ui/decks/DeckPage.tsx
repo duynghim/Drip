@@ -134,7 +134,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
             <>
               {loaded.length >= DECK_CARDS_LIMIT && (
                 <p className="mb-3 text-sm text-ink-soft">
-                  Deck lớn: bảng chỉ hiện {DECK_CARDS_LIMIT} thẻ mới nhất. Xuất CSV vẫn lấy đủ.
+                  Chỉ hiện {DECK_CARDS_LIMIT} thẻ mới nhất.
                 </p>
               )}
               <CardTable cards={loaded} decks={decks} />

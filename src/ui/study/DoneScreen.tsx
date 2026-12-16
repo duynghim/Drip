@@ -38,13 +38,7 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
         <h1 className="text-3xl font-bold" data-testid="done-title">
           {waitingLabel ? 'Chờ thẻ đang học' : studied ? 'Xong hôm nay!' : 'Không còn thẻ cần ôn'}
         </h1>
-        <p className="mt-1 text-ink-soft">
-          {waitingLabel
-            ? `Thẻ kế tiếp đến hạn sau ${waitingLabel}.`
-            : studied
-              ? 'Mỗi giọt nhớ thêm một chút.'
-              : 'Quay lại sau hoặc thêm thẻ mới vào deck.'}
-        </p>
+        {waitingLabel && <p className="mt-1 text-ink-soft">Thẻ kế tiếp sau {waitingLabel}</p>}
       </div>
 
       {studied && (

@@ -101,11 +101,6 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
       )}
 
       {message && <p className="text-sm text-again">{message}</p>}
-      <p className="text-sm text-ink-soft">
-        {isNative
-          ? 'Chỉ nhắc khi còn thẻ cần ôn. Giờ nhắc áp dụng cho mọi thiết bị đã bật thông báo.'
-          : 'Thông báo chỉ hiện trên app Android: bật công tắc ở app trên điện thoại. Giờ nhắc đặt ở đây áp dụng cho mọi thiết bị.'}
-      </p>
     </>
   )
 }

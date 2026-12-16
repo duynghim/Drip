@@ -106,7 +106,7 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
     <div className="space-y-5">
       <div className="space-y-2">
         <label className={label} htmlFor="csv-file">
-          Chọn file .csv / .tsv, hoặc dán nội dung vào ô bên dưới
+          File CSV hoặc dán nội dung
         </label>
         <input
           id="csv-file"
@@ -117,7 +117,7 @@ function ImportCsv({ deck, onDone }: { deck: Deck; onDone: () => void }) {
         />
         <textarea
           className={`${input} h-28 font-mono text-xs`}
-          placeholder={'front,back\nHashMap là gì?,Bảng băm...'}
+          placeholder="front,back"
           value={text}
           onChange={(e) => {
             setFileName(null)

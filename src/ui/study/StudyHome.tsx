@@ -56,7 +56,7 @@ export function StudyHome() {
           <>
             <p className="text-2xl font-bold">{todayDone > 0 ? 'Xong hết hôm nay!' : 'Không có thẻ cần ôn'}</p>
             <p className="mt-1 text-sm font-medium text-white/90">
-              Đã ôn <span data-testid="today-count">{todayDone}</span> thẻ. Quay lại vào ngày mai.
+              Đã ôn <span data-testid="today-count">{todayDone}</span> thẻ
             </p>
           </>
         ) : (
@@ -84,8 +84,7 @@ export function StudyHome() {
 
       {decks.status === 'ready' && decks.data.length === 0 && (
         <EmptyState title="Chưa có bộ thẻ nào">
-          <p>Tạo bộ thẻ rồi thêm thẻ để bắt đầu ôn.</p>
-          <Link to="/decks" className={`${btn.primary} mt-5`}>
+          <Link to="/decks" className={`${btn.primary} mt-2`}>
             Tạo bộ thẻ
           </Link>
         </EmptyState>

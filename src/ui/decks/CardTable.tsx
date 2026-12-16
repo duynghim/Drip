@@ -33,7 +33,7 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
         <input
           type="search"
           className={`${inlineInput} min-w-48 flex-1`}
-          placeholder="Tìm trong thẻ (không cần dấu)…"
+          placeholder="Tìm thẻ"
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -61,7 +61,7 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
       </p>
 
       {cards.length === 0 ? (
-        <p className="py-10 text-center text-ink-soft">Bộ thẻ trống. Thêm thẻ bằng nút + hoặc nhập CSV.</p>
+        <p className="py-10 text-center text-ink-soft">Chưa có thẻ.</p>
       ) : (
         // One block per card instead of a table: no columns to squeeze on a phone, status and due date sit together
         <ul className="-mx-2 divide-y divide-line">

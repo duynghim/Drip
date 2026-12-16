@@ -87,7 +87,6 @@ export function CardEditor({ card, decks, onDone }: { card: Card; decks: Deck[];
           )}
         </div>
       </div>
-      <p className="text-xs text-ink-soft">Ctrl+Enter để lưu, Esc để hủy.</p>
     </div>
   )
 }

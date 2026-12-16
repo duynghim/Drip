@@ -36,7 +36,7 @@ export function EmptyState({ icon: Icon = Inbox, title, children }: { icon?: Luc
         <Icon size={28} aria-hidden="true" />
       </span>
       <h2 className="text-lg font-bold">{title}</h2>
-      <div className="text-ink-soft">{children}</div>
+      {children && <div className="text-ink-soft">{children}</div>}
     </div>
   )
 }

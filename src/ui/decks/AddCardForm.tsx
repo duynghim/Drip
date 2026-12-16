@@ -59,20 +59,14 @@ export function AddCardForm({ deck, existing, inSheet = false }: { deck: Deck; e
           onSubmit={() => void save()}
           preview={preview}
           frontRef={frontRef}
-          frontHint={duplicate ? 'Deck đã có thẻ với mặt trước này.' : null}
+          frontHint={duplicate ? 'Trùng mặt trước với thẻ đã có.' : null}
         />
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="submit" className={btn.primary} disabled={!draft || saving}>
             Lưu thẻ
           </button>
-          <span className="text-sm text-ink-soft">
-            <span className="hidden sm:inline">Ctrl+Enter để lưu và thêm tiếp</span>
-            {added > 0 ? <span className="sm:before:content-['_·_']">đã thêm {added}</span> : null}
-          </span>
+          {added > 0 && <span className="text-sm text-ink-soft">Đã thêm {added}</span>}
         </div>
-        <p className="mt-3 text-xs text-ink-soft">
-          Hỗ trợ Markdown: **đậm**, *nghiêng*, `code`, khối ```java … ```, danh sách, bảng.
-        </p>
       </form>
     </section>
   )

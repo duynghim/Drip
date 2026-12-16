@@ -33,7 +33,7 @@ export function DecksPage() {
       {decks.status === 'loading' && <ListSkeleton />}
       {decks.status === 'error' && <ErrorState message="Không tải được danh sách deck." />}
       {decks.status === 'ready' && decks.data.length === 0 && (
-        <EmptyState title="Chưa có bộ thẻ nào">Tạo deck mới rồi thêm thẻ hoặc nhập CSV.</EmptyState>
+        <EmptyState title="Chưa có bộ thẻ nào" />
       )}
 
       {decks.status === 'ready' && decks.data.length > 0 && (

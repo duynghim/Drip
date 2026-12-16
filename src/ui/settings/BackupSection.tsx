@@ -69,7 +69,7 @@ export function BackupSection() {
     <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
       <h2 className="text-lg font-bold">Sao lưu</h2>
       <p className="text-sm text-ink-soft">
-        {last ? `Lần sao lưu gần nhất: ${last.toLocaleDateString('vi-VN')}.` : 'Chưa sao lưu lần nào.'} Nên xuất file mỗi tháng và cất ở chỗ khác.
+        {last ? `Gần nhất: ${last.toLocaleDateString('vi-VN')}.` : 'Chưa sao lưu lần nào.'}
       </p>
       <button type="button" className={btn.primary} disabled={busy} onClick={() => void exportAll()}>
         {busy ? 'Đang xuất…' : 'Xuất sao lưu (JSON)'}
@@ -102,7 +102,7 @@ export function BackupSection() {
             ) : (
               <>
                 <p className="text-sm text-again">
-                  Tài khoản này đã có dữ liệu. Để không ghi đè nhầm, chỉ khôi phục được vào tài khoản trống (đăng nhập tài khoản Google khác, hoặc xoá hết deck trước).
+                  Chỉ khôi phục được vào tài khoản trống.
                 </p>
                 <button type="button" className={btn.ghost} onClick={() => setRestore({ phase: 'idle' })}>
                   Đóng
@@ -113,7 +113,7 @@ export function BackupSection() {
         )}
         {restore.phase === 'running' && (
           <p className="text-sm text-ink-soft">
-            Đang khôi phục… {restore.progress.done}/{restore.progress.total}. Giữ app mở và có mạng.
+            Đang khôi phục… {restore.progress.done}/{restore.progress.total}
           </p>
         )}
         {restore.phase === 'done' && <p className="text-sm font-medium text-link">Khôi phục xong.</p>}

@@ -1,5 +1,4 @@
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo, type Variants } from 'motion/react'
-import { RotateCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Rating } from 'ts-fsrs'
 import { formatInterval } from '../../domain/intervals'
@@ -137,17 +136,12 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 24 }}
           >
-            <Face accent={accent} label="Câu hỏi" hidden={flipped} testId="card-front">
+            <Face label="Câu hỏi" hidden={flipped} testId="card-front">
               <div className="my-auto text-center">
                 <CardMarkdown text={card.front} className="text-2xl font-semibold leading-snug" />
               </div>
-              {!flipped && (
-                <p className="flex items-center justify-center gap-1.5 pt-4 text-center text-sm text-ink-soft">
-                  <RotateCw size={14} aria-hidden="true" /> Chạm để lật thẻ
-                </p>
-              )}
             </Face>
-            <Face back accent={accent} label="Đáp án" hidden={!flipped} testId="card-back">
+            <Face back label="Đáp án" hidden={!flipped} testId="card-back">
               <p className="mb-3 line-clamp-2 text-sm text-ink-soft">{card.front.replace(/[#*`>_-]/g, '')}</p>
               <div className={`mb-5 h-1 w-10 rounded-full ${accent.bg}`} />
               <CardMarkdown text={card.back} className="text-lg" />
@@ -201,14 +195,12 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
 
 function Face({
   children,
-  accent,
   label,
   back = false,
   hidden,
   testId,
 }: {
   children: React.ReactNode
-  accent: { bg: string; text: string }
   label: string
   back?: boolean
   hidden: boolean
@@ -217,13 +209,14 @@ function Face({
   return (
     <div
       data-testid={testId}
+      role="group"
+      aria-label={label} // screen readers only; sighted users know which side is up
       aria-hidden={hidden}
       className={`absolute inset-0 flex flex-col overflow-hidden rounded-sheet bg-card shadow-xl shadow-brand-900/10 ring-1 ring-line [backface-visibility:hidden] ${
         back ? '[transform:rotateY(180deg)]' : ''
       }`}
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6">
-        <p className={`mb-5 w-fit rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white ${accent.bg}`}>{label}</p>
         {children}
       </div>
     </div>

@@ -79,9 +79,6 @@ export function StatsPage() {
         {due.status === 'ready' && <ForecastChart counts={due.data} todayKey={dayKey} />}
       </section>
 
-      <p className="text-sm text-ink-soft">
-        "Nhớ" là tỉ lệ bấm khác "Lại" trên các thẻ đã thuộc (không tính bước học đầu), mục tiêu của thuật toán là 90%.
-      </p>
     </div>
   )
 }
