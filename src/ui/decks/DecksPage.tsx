@@ -21,7 +21,7 @@ export function DecksPage() {
   // A deck whose folder no longer exists (restore, interrupted delete) is shown as unfiled
   const unfiled = useMemo(() => {
     const ids = new Set(folderList.map((f) => f.id))
-    return deckList.filter((d) => !d.folderId || (folders.status === 'ready' && !ids.has(d.folderId)))
+    return deckList.filter((d) => !d.folderId || (folders.status !== 'loading' && !ids.has(d.folderId)))
   }, [deckList, folderList, folders.status])
   const perFolder = useMemo(() => {
     const map = new Map<string, { decks: number; due: number }>()
@@ -35,8 +35,8 @@ export function DecksPage() {
     return map
   }, [deckList, dueByDeck])
 
-  const loading = decks.status === 'loading' || folders.status === 'loading'
-  const failed = decks.status === 'error' || folders.status === 'error'
+  const loading = decks.status === 'loading'
+  const failed = decks.status === 'error' // a failing folders listener (rules not deployed yet) just hides folders
   const empty = !loading && !failed && deckList.length === 0 && folderList.length === 0
 
   return (
