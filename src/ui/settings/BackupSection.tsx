@@ -78,12 +78,19 @@ export function BackupSection() {
       <div className="border-t border-brand-100 pt-4">
         <p className="mb-2 font-medium">Restore from file</p>
         {restore.phase === 'idle' && (
-          <input
-            type="file"
-            accept="application/json,.json"
-            className="block w-full text-sm file:mr-3 file:rounded-btn file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-medium file:text-link"
-            onChange={(e) => void pickFile(e.target.files?.[0])}
-          />
+          // Custom button: the native file input prints its label and "no file chosen" in the device language
+          <label className={`${btn.secondary} cursor-pointer focus-within:ring-2 focus-within:ring-brand-500`}>
+            Choose file
+            <input
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={(e) => {
+                void pickFile(e.target.files?.[0])
+                e.target.value = '' // picking the same file again must fire onChange
+              }}
+            />
+          </label>
         )}
         {restore.phase === 'ready' && (
           <div className="space-y-3">
