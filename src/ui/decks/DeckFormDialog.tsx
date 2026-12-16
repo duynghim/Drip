@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { createDeck, updateDeck } from '../../data/decks'
 import type { Deck } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
+import { useFolders } from '../data/hooks'
 import { btn, input, label } from '../shared/classes'
 import { DECK_COLOR_KEYS, DECK_COLORS } from '../shared/deckColors'
 import { DECK_ICON_KEYS, DECK_ICONS, DEFAULT_DECK_ICON } from '../shared/deckIcons'
@@ -16,13 +17,15 @@ interface Props {
   /** Called with the id of a newly created deck. */
   onCreated?: (deckId: string) => void
   defaultColor?: number
+  /** Folder preselected for a new deck. */
+  defaultFolderId?: string
 }
 
-export function DeckFormDialog({ open, onClose, deck, onCreated, defaultColor = 1 }: Props) {
+export function DeckFormDialog({ open, onClose, deck, onCreated, defaultColor = 1, defaultFolderId }: Props) {
   return (
     <Dialog open={open} onClose={onClose} title={deck ? 'Edit deck' : 'New deck'}>
       {/* Remount on open so the form starts from the current deck values */}
-      {open && <DeckForm deck={deck} onDone={onClose} onCreated={onCreated} defaultColor={defaultColor} />}
+      {open && <DeckForm deck={deck} onDone={onClose} onCreated={onCreated} defaultColor={defaultColor} defaultFolderId={defaultFolderId} />}
     </Dialog>
   )
 }
@@ -32,16 +35,23 @@ function DeckForm({
   onDone,
   onCreated,
   defaultColor,
+  defaultFolderId,
 }: {
   deck?: Deck
   onDone: () => void
   onCreated?: (deckId: string) => void
   defaultColor: number
+  defaultFolderId?: string
 }) {
   const { uid } = useUser()
   const [name, setName] = useState(deck?.name ?? '')
   const [color, setColor] = useState(deck?.color ?? defaultColor)
   const [icon, setIcon] = useState(deck?.icon ?? DEFAULT_DECK_ICON)
+  const folders = useFolders()
+  const folderList = folders.status === 'ready' ? folders.data : []
+  // A deck pointing at a deleted folder counts as unfiled
+  const [folderId, setFolderId] = useState(() => deck?.folderId ?? defaultFolderId ?? '')
+  const effectiveFolderId = folders.status === 'ready' && !folderList.some((f) => f.id === folderId) ? '' : folderId
   const [newPerDay, setNewPerDay] = useState(String(deck?.newPerDay ?? 20))
 
   const perDay = Number(newPerDay)
@@ -53,9 +63,9 @@ function DeckForm({
     const values = { name: name.trim(), color, icon, newPerDay: perDay }
     // Not awaiting `synced`: the local write shows up immediately, also offline
     if (deck) {
-      updateDeck(uid, deck.id, values)
+      updateDeck(uid, deck.id, { ...values, folderId: effectiveFolderId || null })
     } else {
-      onCreated?.(createDeck(uid, values).value)
+      onCreated?.(createDeck(uid, effectiveFolderId ? { ...values, folderId: effectiveFolderId } : values).value)
     }
     onDone()
   }
@@ -76,6 +86,22 @@ function DeckForm({
           required
         />
       </div>
+
+      {folderList.length > 0 && (
+        <div>
+          <label className={label} htmlFor="deck-folder">
+            Folder
+          </label>
+          <select id="deck-folder" className={input} value={effectiveFolderId} onChange={(e) => setFolderId(e.target.value)}>
+            <option value="">None</option>
+            {folderList.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div>
         <span className={label}>Color</span>

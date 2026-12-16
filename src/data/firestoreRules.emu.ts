@@ -2,14 +2,14 @@
 // Run with: npm run test:rules
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import rules from '../../firestore.rules?raw'
-import { collection, deleteDoc, doc, increment, setDoc, updateDoc, writeBatch, type Firestore } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, increment, setDoc, updateDoc, writeBatch, type Firestore } from 'firebase/firestore'
 import { Rating } from 'ts-fsrs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 import { buildAnswer } from '../domain/answer'
 import { createScheduler, type Scheduler } from '../domain/scheduler'
 import { at } from '../domain/testUtils'
 import type { Card } from '../domain/types'
-import { cardToDoc, deckToDoc, fsrsCardToDoc, reviewLogToDoc } from './converters'
+import { cardToDoc, deckToDoc, folderToDoc, fsrsCardToDoc, reviewLogToDoc } from './converters'
 
 let env: RulesTestEnvironment
 let scheduler: Scheduler
@@ -65,6 +65,21 @@ function answerBatch(db: Firestore, card: Card, when: Date, reviewId: string) {
 }
 
 describe('firestore.rules', () => {
+  it('validates folders and the optional folderId on decks', async () => {
+    const db = dbAs('alice')
+    const folder = { name: 'Java OOP', createdAt: now }
+    await assertSucceeds(setDoc(doc(db, 'users/alice/folders/f1'), folderToDoc(folder)))
+    await assertFails(setDoc(doc(db, 'users/alice/folders/f2'), { ...folderToDoc(folder), name: '' }))
+    await assertFails(setDoc(doc(db, 'users/alice/folders/f2'), { ...folderToDoc(folder), extra: 1 }))
+    await assertFails(setDoc(doc(dbAs('bob'), 'users/alice/folders/f3'), folderToDoc(folder)))
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/folders/f1'), { name: 'Java' }))
+    await assertFails(updateDoc(doc(db, 'users/alice/folders/f1'), { createdAt: new Date() }))
+    await assertSucceeds(setDoc(doc(db, 'users/alice/decks/d1'), deckToDoc({ ...deck, folderId: 'f1' })))
+    await assertFails(updateDoc(doc(db, 'users/alice/decks/d1'), { folderId: 5 }))
+    await assertSucceeds(updateDoc(doc(db, 'users/alice/decks/d1'), { folderId: deleteField() }))
+    await assertSucceeds(deleteDoc(doc(db, 'users/alice/folders/f1')))
+  })
+
   it('validates decks and keeps other users out', async () => {
     await seedDeck()
     const db = dbAs('alice')

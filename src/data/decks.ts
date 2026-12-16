@@ -9,6 +9,7 @@ import {
   where,
   writeBatch,
   doc,
+  deleteField,
   type DocumentReference,
   type Unsubscribe,
 } from 'firebase/firestore'
@@ -17,7 +18,7 @@ import { db } from './firebase'
 import { cardsCol, dailyCol, deckDoc, decksCol, reviewsCol } from './refs'
 import { track, type PendingWrite } from './writes'
 
-export type DeckInput = Pick<Deck, 'name' | 'color' | 'newPerDay' | 'icon'>
+export type DeckInput = Pick<Deck, 'name' | 'color' | 'newPerDay' | 'icon' | 'folderId'>
 
 export function watchDecks(uid: string, onData: (decks: Deck[]) => void, onError: (e: Error) => void): Unsubscribe {
   const q = query(decksCol(uid), orderBy('createdAt'))
@@ -31,8 +32,11 @@ export function createDeck(uid: string, input: DeckInput, now = new Date()): Pen
   return track(ref.id, setDoc(ref, deck), 'createDeck')
 }
 
-export function updateDeck(uid: string, deckId: string, patch: Partial<DeckInput>): PendingWrite {
-  return track(undefined, updateDoc(deckDoc(uid, deckId), patch), 'updateDeck')
+/** `folderId: null` takes the deck out of its folder. */
+export function updateDeck(uid: string, deckId: string, patch: Partial<Omit<DeckInput, 'folderId'>> & { folderId?: string | null }): PendingWrite {
+  const { folderId, ...rest } = patch
+  const data = folderId === undefined ? rest : { ...rest, folderId: folderId === null ? deleteField() : folderId }
+  return track(undefined, updateDoc(deckDoc(uid, deckId), data), 'updateDeck')
 }
 
 // Firestore caps a batch at 500 writes

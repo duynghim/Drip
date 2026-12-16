@@ -3,12 +3,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { answerCard, undoAnswer, type AnsweredCard } from '../../data/study'
-import { buildQueue } from '../../domain/queue'
+import { buildQueue, mergeQueues } from '../../domain/queue'
 import { formatInterval } from '../../domain/intervals'
 import { addAnswer, emptyStats, removeAnswer } from '../../domain/sessionStats'
 import type { Card, Deck, Grade } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
-import { useDailyCounts, useScheduler, useStudyCards } from '../data/hooks'
+import { useDailyRange, useMultiStudyCards, useScheduler } from '../data/hooks'
 import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
 import { tap } from '../shared/haptics'
 import { ErrorState, Skeleton } from '../shared/states'
@@ -23,12 +23,15 @@ interface HistoryItem {
   durationMs: number
 }
 
-/** Needs a <Suspense> boundary above (useScheduler suspends while ts-fsrs builds its scheduler). */
-export function StudySession({ deck }: { deck: Deck }) {
+/**
+ * One deck, or every deck of a folder (`decks` has several entries). Each deck keeps its own daily new-card limit.
+ * Needs a <Suspense> boundary above (useScheduler suspends while ts-fsrs builds its scheduler).
+ */
+export function StudySession({ decks, title, color }: { decks: Deck[]; title: string; color: number }) {
   const { uid } = useUser()
   const scheduler = useScheduler()
-  const cards = useStudyCards(deck)
-  const counts = useDailyCounts(deck.id)
+  const cards = useMultiStudyCards(decks)
+  const daily = useDailyRange(1) // today's counters of all decks
   const now = useNow(1000)
 
   const [aheadMs, setAheadMs] = useState(0) // "study early" pushes the clock forward to pull learning cards in
@@ -41,14 +44,19 @@ export function StudySession({ deck }: { deck: Deck }) {
   const [slot, setSlot] = useState(0)
 
   const queue = useMemo(() => {
-    if (cards.status !== 'ready' || counts.status !== 'ready') return null
-    return buildQueue({
-      cards: cards.data,
-      newPerDay: deck.newPerDay,
-      newDoneToday: counts.data.newDone,
-      now: new Date(now.getTime() + aheadMs),
-    })
-  }, [cards, counts, deck.newPerDay, now, aheadMs])
+    if (cards.status !== 'ready' || daily.status !== 'ready') return null
+    const at = new Date(now.getTime() + aheadMs)
+    return mergeQueues(
+      decks.map((deck) =>
+        buildQueue({
+          cards: cards.data.filter((c) => c.deckId === deck.id),
+          newPerDay: deck.newPerDay,
+          newDoneToday: daily.data.filter((e) => e.deckId === deck.id).reduce((sum, e) => sum + e.newDone, 0),
+          now: at,
+        }),
+      ),
+    )
+  }, [cards, daily, decks, now, aheadMs])
 
   const current = pinned ?? queue?.cards[0] ?? null
 
@@ -91,8 +99,9 @@ export function StudySession({ deck }: { deck: Deck }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const accent = DECK_COLORS[deck.color as DeckColor] ?? DECK_COLORS[1]
-  const done = counts.status === 'ready' ? counts.data.newDone + counts.data.reviewDone : 0
+  const accent = DECK_COLORS[color as DeckColor] ?? DECK_COLORS[1]
+  const deckIds = new Set(decks.map((d) => d.id))
+  const done = daily.status === 'ready' ? daily.data.filter((e) => deckIds.has(e.deckId)).reduce((sum, e) => sum + e.newDone + e.reviewDone, 0) : 0
   const remaining = queue ? queue.cards.length : 0
   const progress = done + remaining === 0 ? 0 : done / (done + remaining)
   const waitMs = queue?.nextLearningAt ? Math.max(0, queue.nextLearningAt.getTime() - now.getTime() - aheadMs) : 0
@@ -104,7 +113,7 @@ export function StudySession({ deck }: { deck: Deck }) {
           <X size={26} aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-center text-sm font-medium">{deck.name}</p>
+          <p className="truncate text-center text-sm font-medium">{title}</p>
           <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${accent.bg}`} style={{ width: `${progress * 100}%` }} />
           </div>
@@ -120,7 +129,7 @@ export function StudySession({ deck }: { deck: Deck }) {
         </button>
       </header>
 
-      {cards.status === 'error' || counts.status === 'error' ? (
+      {cards.status === 'error' || daily.status === 'error' ? (
         <div className="m-4"><ErrorState message="Could not load cards." /></div>
       ) : !queue ? (
         <div className="m-4 flex-1"><Skeleton className="h-full min-h-64 rounded-sheet" /></div>

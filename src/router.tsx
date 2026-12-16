@@ -11,9 +11,11 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: StudyHome },
       { path: 'study/:deckId', lazy: async () => ({ Component: (await import('./ui/study/StudyPage')).StudyPage }) },
+      { path: 'study/folder/:folderId', lazy: async () => ({ Component: (await import('./ui/study/StudyPage')).StudyFolderPage }) },
       // Deck management pulls in markdown, highlighting and CSV parsing: load it only when opened
       { path: 'decks', lazy: async () => ({ Component: (await import('./ui/decks/DecksPage')).DecksPage }) },
       { path: 'decks/:deckId', lazy: async () => ({ Component: (await import('./ui/decks/DeckPage')).DeckPage }) },
+      { path: 'decks/folder/:folderId', lazy: async () => ({ Component: (await import('./ui/decks/FolderPage')).FolderPage }) },
       { path: 'stats', lazy: async () => ({ Component: (await import('./ui/stats/StatsPage')).StatsPage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('./ui/settings/SettingsPage')).SettingsPage }) },
     ],

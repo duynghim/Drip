@@ -1,6 +1,6 @@
 import { Rating } from 'ts-fsrs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { buildQueue } from './queue'
+import { buildQueue, mergeQueues } from './queue'
 import { createScheduler, type Scheduler } from './scheduler'
 import { at, makeCard } from './testUtils'
 import type { Card } from './types'
@@ -66,5 +66,22 @@ describe('buildQueue', () => {
     const queue = buildQueue({ cards: [learningCardDue('learn', soon)], newPerDay: 0, newDoneToday: 0, now })
     expect(queue.cards).toEqual([])
     expect(queue.nextLearningAt).toEqual(soon)
+  })
+})
+
+describe('mergeQueues', () => {
+  it('puts reviews before new cards across decks and keeps the earliest learning wait', () => {
+    const a = buildQueue({ cards: [...newCards(1), reviewCardDue('a-rev', at(2026, 12, 15, 1))], newPerDay: 5, newDoneToday: 0, now })
+    const b = buildQueue({ cards: [reviewCardDue('b-rev', at(2026, 12, 15, 2))], newPerDay: 5, newDoneToday: 0, now })
+    const merged = mergeQueues([
+      { ...a, nextLearningAt: at(2026, 12, 15, 22) },
+      { ...b, nextLearningAt: at(2026, 12, 15, 21) },
+    ])
+    expect(merged.cards.map((c) => c.id)).toEqual(['a-rev', 'b-rev', 'new-0'])
+    expect(merged.nextLearningAt).toEqual(at(2026, 12, 15, 21))
+  })
+
+  it('handles no decks', () => {
+    expect(mergeQueues([])).toEqual({ cards: [], nextLearningAt: null })
   })
 })

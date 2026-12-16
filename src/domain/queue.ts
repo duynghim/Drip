@@ -49,3 +49,15 @@ export function buildQueue({ cards, newPerDay, newDoneToday, now }: QueueInput):
     nextLearningAt: learningLater[0]?.fsrs.dueAt ?? null,
   }
 }
+
+/**
+ * Combines the queues of several decks (study a whole folder): learning cards first, then reviews,
+ * then new cards. The sort is stable, so decks keep their relative order inside each group.
+ */
+export function mergeQueues(queues: StudyQueue[]): StudyQueue {
+  const rank = (card: Card) => (card.fsrs.state === State.New ? 2 : isLearning(card.fsrs) ? 0 : 1)
+  const cards = queues.flatMap((q) => q.cards).sort((a, b) => rank(a) - rank(b))
+  const waits = queues.map((q) => q.nextLearningAt).filter((d): d is Date => d !== null)
+  const nextLearningAt = waits.length ? new Date(Math.min(...waits.map((d) => d.getTime()))) : null
+  return { cards, nextLearningAt }
+}
