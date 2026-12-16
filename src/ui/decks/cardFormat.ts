@@ -9,15 +9,15 @@ export const STATUS_LABEL: Record<CardStatus, string> = {
 }
 
 export const STATUS_BADGE: Record<CardStatus, string> = {
-  new: 'bg-brand-50 text-link',
-  learning: 'bg-hard/12 text-hard-ink',
+  new: 'bg-ink/5 text-ink-soft',
+  learning: 'bg-brand-100 text-link',
   review: 'bg-good/12 text-good-ink',
   relearning: 'bg-again/10 text-again-ink',
 }
 
 export const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
-  { value: 'due', label: 'Đến hạn hôm nay' },
+  { value: 'due', label: 'Đến hạn' },
   { value: 'new', label: 'Mới' },
   { value: 'learning', label: 'Đang học' },
   { value: 'review', label: 'Ôn tập' },

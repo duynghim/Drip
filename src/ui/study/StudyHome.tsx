@@ -50,23 +50,23 @@ export function StudyHome() {
         </p>
       </header>
 
-      <section className="relative overflow-hidden rounded-sheet bg-gradient-to-br from-brand-700 to-brand-500 p-6 text-white shadow-lg shadow-brand-700/20">
-        <div aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10" />
+      <section className="relative overflow-hidden rounded-sheet bg-gradient-to-br from-brand-100 to-drop-soft p-6 text-ink ring-1 ring-brand-200/60">
+        <div aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full bg-card/50" />
         {totalRemaining === 0 && deckIds.length > 0 ? (
           <>
             <p className="text-2xl font-bold">{todayDone > 0 ? 'Xong hết hôm nay!' : 'Không có thẻ cần ôn'}</p>
-            <p className="mt-1 text-sm font-medium text-white/90">
+            <p className="mt-1 text-sm font-medium text-ink-soft">
               Đã ôn <span data-testid="today-count">{todayDone}</span> thẻ
             </p>
           </>
         ) : (
           <>
-            <p className="text-sm font-medium text-white/90">Cần ôn hôm nay</p>
-            <p className="mt-1 text-5xl font-bold">
+            <p className="text-sm font-medium text-ink-soft">Cần ôn hôm nay</p>
+            <p className="mt-1 text-5xl font-bold text-link">
               {totalRemaining ?? '–'}
-              <span className="ml-2 text-lg font-semibold text-white/90">thẻ</span>
+              <span className="ml-2 text-lg font-semibold text-ink-soft">thẻ</span>
             </p>
-            <p className="mt-2 text-sm font-medium text-white/90">
+            <p className="mt-2 text-sm font-medium text-ink-soft">
               Đã ôn <span data-testid="today-count">{todayDone}</span> thẻ
             </p>
           </>

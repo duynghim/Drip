@@ -14,10 +14,10 @@ const SWIPE_VELOCITY = 600 // px/s: a quick flick also counts
 // Outlined, not filled: four solid colour blocks under the card were too heavy to look at every few seconds.
 // Text uses the *-ink shades so it stays >= 4.5:1 in both themes.
 const BUTTONS: Record<Grade, { label: string; cls: string }> = {
-  [Rating.Again]: { label: 'Lại', cls: 'bg-card text-again-ink ring-2 ring-inset ring-again active:bg-again/10' },
-  [Rating.Hard]: { label: 'Khó', cls: 'bg-card text-hard-ink ring-2 ring-inset ring-hard active:bg-hard/10' },
-  [Rating.Good]: { label: 'Được', cls: 'bg-card text-good-ink ring-2 ring-inset ring-good active:bg-good/10' },
-  [Rating.Easy]: { label: 'Dễ', cls: 'bg-card text-easy-ink ring-2 ring-inset ring-easy active:bg-easy/10' },
+  [Rating.Again]: { label: 'Lại', cls: 'bg-card text-again-ink ring-2 ring-inset ring-again/60 active:bg-again/10' },
+  [Rating.Hard]: { label: 'Khó', cls: 'bg-card text-hard-ink ring-2 ring-inset ring-hard/60 active:bg-hard/10' },
+  [Rating.Good]: { label: 'Được', cls: 'bg-card text-good-ink ring-2 ring-inset ring-good/60 active:bg-good/10' },
+  [Rating.Easy]: { label: 'Dễ', cls: 'bg-card text-easy-ink ring-2 ring-inset ring-easy/60 active:bg-easy/10' },
 }
 
 /** Which way the card leaves the screen for each answer. `custom` of AnimatePresence carries the grade. */

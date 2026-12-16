@@ -1,26 +1,26 @@
-/* Drip design tokens (Tailwind v4 @theme). Primary = #1D4ED8 */
+/* Drip design tokens (Tailwind v4 @theme). Pastel periwinkle; primary fill = #5470C4 (white text 4.7:1) */
 @theme {
-  --color-brand-50:  #EFF6FF;
-  --color-brand-100: #DBEAFE;
-  --color-brand-200: #BFDBFE;
-  --color-brand-300: #93C5FD;
-  --color-brand-400: #60A5FA;
-  --color-brand-500: #3B82F6;
-  --color-brand-600: #2563EB;
-  --color-brand-700: #1D4ED8; /* primary */
-  --color-brand-800: #1E40AF; /* pressed */
-  --color-brand-900: #1E3A8A;
-  --color-brand-950: #172554;
+  --color-brand-50:  #F3F6FD;
+  --color-brand-100: #E4EBFA;
+  --color-brand-200: #CCD9F5;
+  --color-brand-300: #AABFEE;
+  --color-brand-400: #869FE2;
+  --color-brand-500: #6A86D6;
+  --color-brand-600: #5A76CC;
+  --color-brand-700: #5470C4; /* primary fill */
+  --color-brand-800: #4660B0; /* pressed */
+  --color-brand-900: #354A8A;
+  --color-brand-950: #222F5A;
 
-  --color-drop:       #38BDF8; /* accent: progress, streak */
-  --color-drop-soft:  #E0F2FE;
+  --color-drop:       #7CC4F0; /* accent: progress, streak */
+  --color-drop-soft:  #E3F1FB;
 
   --color-ink:        #0F172A;
   --color-ink-soft:   #475569; /* 7.6:1 on white */
-  --color-link:       #1D4ED8; /* brand text on surfaces; lighter in dark mode */
-  --color-line:       #E3E9F7; /* hairlines and card borders */
+  --color-link:       #3E5DB5; /* brand text: 5.7:1 on surface; lighter in dark mode */
+  --color-line:       #E6EBF6; /* hairlines and card borders */
   --color-warn:       #B45309; /* warning text; the 'hard' fill is too dark for text in dark mode */
-  --color-surface:    #F3F6FD;
+  --color-surface:    #F6F8FD;
   --color-card:       #FFFFFF;
   --color-night:      #0B1226;
   --color-night-card: #16203D;
@@ -30,21 +30,21 @@
   --color-again: #E11D48;
   --color-hard:  #B45309;
   --color-good:  #047857;
-  --color-easy:  #1D4ED8;
+  --color-easy:  #4F6FC9;
   /* text on the tonal (tinted) grade buttons: >= 4.5:1 on a 12% tint */
   --color-again-ink: #BE123C;
   --color-hard-ink:  #92400E;
   --color-good-ink:  #065F46;
-  --color-easy-ink:  #1E40AF;
+  --color-easy-ink:  #2F4A9E;
 
-  /* deck colors: every one takes white text (>= 4.5:1) */
-  --color-deck-1: #1D4ED8;
-  --color-deck-2: #0369A1;
-  --color-deck-3: #7C3AED;
-  --color-deck-4: #047857;
-  --color-deck-5: #B45309;
-  --color-deck-6: #E11D48;
-  --color-deck-7: #0F766E;
+  /* deck colors: muted to sit with the pastel brand; white icons on them stay >= 3:1 */
+  --color-deck-1: #5470C4;
+  --color-deck-2: #2F80A8;
+  --color-deck-3: #7C5CC4;
+  --color-deck-4: #2E8A6A;
+  --color-deck-5: #B7702A;
+  --color-deck-6: #C9506A;
+  --color-deck-7: #2C8A85;
 
   --radius-card: 28px;
   --radius-sheet: 32px;

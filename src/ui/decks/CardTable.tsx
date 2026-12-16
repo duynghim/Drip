@@ -11,6 +11,8 @@ import { FILTER_OPTIONS, formatDue, plainPreview, STATUS_BADGE, STATUS_LABEL } f
 // Rendering thousands of rows at once is slow; show a page and grow on demand
 const PAGE = 100
 
+const CHIP = 'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-semibold'
+
 export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
   const [text, setText] = useState('')
   const [status, setStatus] = useState<StatusFilter>('all')
@@ -32,7 +34,7 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
       <div className="mb-4 flex flex-wrap gap-2">
         <input
           type="search"
-          className={`${inlineInput} min-w-48 flex-1`}
+          className={`${inlineInput} w-full`}
           placeholder="Tìm thẻ"
           value={text}
           onChange={(e) => {
@@ -40,20 +42,25 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
             setShown(PAGE)
           }}
         />
-        <select
-          className={inlineInput}
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as StatusFilter)
-            setShown(PAGE)
-          }}
-        >
+        <div role="radiogroup" aria-label="Lọc theo trạng thái" className="-mx-1 flex w-full gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {FILTER_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={status === o.value}
+              onClick={() => {
+                setStatus(o.value)
+                setShown(PAGE)
+              }}
+              className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                status === o.value ? 'bg-brand-700 text-white' : 'bg-card text-ink-soft ring-1 ring-line hover:bg-brand-50'
+              }`}
+            >
               {o.label}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
       <p className="mb-2 text-sm text-ink-soft">
@@ -80,13 +87,10 @@ export function CardTable({ cards, decks }: { cards: Card[]; decks: Deck[] }) {
                   <span className="line-clamp-2 font-semibold">{plainPreview(card.front)}</span>
                   <span className="mt-1 line-clamp-1 text-sm text-ink-soft">{plainPreview(card.back)}</span>
                   <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-                    <span className={`whitespace-nowrap rounded-full px-2.5 py-1 font-semibold ${STATUS_BADGE[s]}`}>{STATUS_LABEL[s]}</span>
+                    {/* Same chip shape for status and due-now; only the tint differs */}
+                    <span className={`${CHIP} ${STATUS_BADGE[s]}`}>{STATUS_LABEL[s]}</span>
                     {due && (
-                      <span
-                        className={`inline-flex items-center gap-1 whitespace-nowrap ${
-                          due.now ? 'rounded-full bg-brand-700 px-2.5 py-1 font-semibold text-white' : 'font-medium text-ink-soft'
-                        }`}
-                      >
+                      <span className={due.now ? `${CHIP} bg-hard/15 text-hard-ink` : 'inline-flex h-7 items-center gap-1 whitespace-nowrap font-medium text-ink-soft'}>
                         <Clock size={13} aria-hidden="true" /> {due.text}
                       </span>
                     )}
