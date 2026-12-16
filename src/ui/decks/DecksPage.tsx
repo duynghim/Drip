@@ -46,7 +46,7 @@ export function DecksPage() {
                   to={`/decks/${deck.id}`}
                   className="flex min-h-20 items-center gap-4 rounded-sheet bg-card p-4 shadow-sm shadow-brand-900/5 ring-1 ring-line transition active:scale-[0.98] motion-reduce:transition-none"
                 >
-                  <DeckBadge color={deck.color} />
+                  <DeckBadge color={deck.color} icon={deck.icon} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-base font-semibold">{deck.name}</p>
                     <p className="mt-0.5 text-sm text-ink-soft">

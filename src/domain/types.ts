@@ -10,6 +10,7 @@ export interface Deck {
   id: string
   name: string
   color: number // 1..7, see ui/shared/deckColors.ts
+  icon?: string // key of ui/shared/deckIcons.ts; missing = default icon
   newPerDay: number
   createdAt: Date
 }

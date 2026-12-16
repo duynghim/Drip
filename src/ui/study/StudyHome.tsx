@@ -151,14 +151,14 @@ function DeckTile({
       to={`/study/${deck.id}`}
       className="flex min-h-24 items-center gap-4 rounded-sheet bg-card p-4 shadow-sm shadow-brand-900/5 ring-1 ring-line transition active:scale-[0.98] motion-reduce:transition-none"
     >
-      <DeckBadge color={deck.color} />
+      <DeckBadge color={deck.color} icon={deck.icon} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-base font-semibold">{deck.name}</p>
         <p className="mt-0.5 text-sm text-ink-soft">
           {remaining === null ? 'Loading…' : remaining > 0 ? `${remaining} to review` : done > 0 ? `Done · ${done} reviewed` : 'Nothing due'}
         </p>
         <div
-          className="mt-2.5 h-2 overflow-hidden rounded-full bg-brand-100"
+          className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/6"
           role="progressbar"
           aria-label={`Today's progress: ${deck.name}`}
           aria-valuenow={Math.round((total === 0 ? 0 : done / total) * 100)}
@@ -170,12 +170,12 @@ function DeckTile({
       </div>
       {/* Only a deck with cards left gets the strong play affordance; the rest stay quiet */}
       {hasWork ? (
-        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full text-white ${color.bg}`}>
-          <Play size={22} fill="currentColor" aria-label="Study" />
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${color.soft} ${color.text}`}>
+          <Play size={18} fill="currentColor" aria-label="Study" />
         </span>
       ) : (
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-ink-soft">
-          <Check size={22} strokeWidth={2.5} aria-label="Nothing due" />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink-soft">
+          <Check size={20} strokeWidth={2.5} aria-label="Nothing due" />
         </span>
       )}
     </Link>

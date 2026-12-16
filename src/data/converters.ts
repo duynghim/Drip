@@ -41,13 +41,14 @@ export function deckToDoc(deck: Omit<Deck, 'id'>): DocumentData {
   return {
     name: deck.name,
     color: deck.color,
+    ...(deck.icon ? { icon: deck.icon } : {}),
     newPerDay: deck.newPerDay,
     createdAt: Timestamp.fromDate(deck.createdAt),
   }
 }
 
 export function deckFromDoc(id: string, d: DocumentData): Deck {
-  return { id, name: d.name, color: d.color, newPerDay: d.newPerDay, createdAt: toDate(d.createdAt, 'createdAt') }
+  return { id, name: d.name, color: d.color, ...(typeof d.icon === 'string' ? { icon: d.icon } : {}), newPerDay: d.newPerDay, createdAt: toDate(d.createdAt, 'createdAt') }
 }
 
 // ---- Card ----

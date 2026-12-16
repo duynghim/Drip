@@ -17,7 +17,7 @@ import { db } from './firebase'
 import { cardsCol, dailyCol, deckDoc, decksCol, reviewsCol } from './refs'
 import { track, type PendingWrite } from './writes'
 
-export type DeckInput = Pick<Deck, 'name' | 'color' | 'newPerDay'>
+export type DeckInput = Pick<Deck, 'name' | 'color' | 'newPerDay' | 'icon'>
 
 export function watchDecks(uid: string, onData: (decks: Deck[]) => void, onError: (e: Error) => void): Unsubscribe {
   const q = query(decksCol(uid), orderBy('createdAt'))

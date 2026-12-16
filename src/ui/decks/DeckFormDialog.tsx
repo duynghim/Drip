@@ -5,6 +5,7 @@ import type { Deck } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
 import { btn, input, label } from '../shared/classes'
 import { DECK_COLOR_KEYS, DECK_COLORS } from '../shared/deckColors'
+import { DECK_ICON_KEYS, DECK_ICONS, DEFAULT_DECK_ICON } from '../shared/deckIcons'
 import { Dialog } from '../shared/Dialog'
 
 interface Props {
@@ -40,6 +41,7 @@ function DeckForm({
   const { uid } = useUser()
   const [name, setName] = useState(deck?.name ?? '')
   const [color, setColor] = useState(deck?.color ?? defaultColor)
+  const [icon, setIcon] = useState(deck?.icon ?? DEFAULT_DECK_ICON)
   const [newPerDay, setNewPerDay] = useState(String(deck?.newPerDay ?? 20))
 
   const perDay = Number(newPerDay)
@@ -48,7 +50,7 @@ function DeckForm({
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!valid) return
-    const values = { name: name.trim(), color, newPerDay: perDay }
+    const values = { name: name.trim(), color, icon, newPerDay: perDay }
     // Not awaiting `synced`: the local write shows up immediately, also offline
     if (deck) {
       updateDeck(uid, deck.id, values)
@@ -90,6 +92,28 @@ function DeckForm({
               {color === key && <Check size={20} strokeWidth={3} aria-hidden="true" />}
             </button>
           ))}
+        </div>
+      </div>
+
+      <div>
+        <span className={label}>Icon</span>
+        <div className="grid grid-cols-5 gap-2">
+          {DECK_ICON_KEYS.map((key) => {
+            const Icon = DECK_ICONS[key]
+            const on = icon === key
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-label={key}
+                aria-pressed={on}
+                onClick={() => setIcon(key)}
+                className={`flex aspect-square w-full items-center justify-center rounded-2xl ${on ? `${DECK_COLORS[color as keyof typeof DECK_COLORS]?.soft ?? ''} ${DECK_COLORS[color as keyof typeof DECK_COLORS]?.text ?? ''} ring-2 ring-current` : 'bg-ink/5 text-ink-soft hover:bg-brand-50'}`}
+              >
+                <Icon size={24} aria-hidden="true" />
+              </button>
+            )
+          })}
         </div>
       </div>
 
