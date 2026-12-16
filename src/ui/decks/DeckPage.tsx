@@ -1,5 +1,5 @@
-import { ArrowLeft, Download, MoreHorizontal, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, MoreVertical, Pencil, Plus, Search, Share, Trash2, Upload } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
 import { deleteDeck } from '../../data/decks'
@@ -8,7 +8,6 @@ import type { Deck } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
 import { useDeckCards, useDecks } from '../data/hooks'
 import { btn } from '../shared/classes'
-import { DeckBadge } from '../shared/DeckBadge'
 import { Dialog } from '../shared/Dialog'
 import { ErrorState, ListSkeleton } from '../shared/states'
 import { useIsMobile } from '../shared/useIsMobile'
@@ -16,7 +15,9 @@ import { downloadText, safeFileName } from '../shared/download'
 import { AddCardForm } from './AddCardForm'
 import { CardTable } from './CardTable'
 import { DeckFormDialog } from './DeckFormDialog'
+import { DeckSummary, type StatusCounts } from './DeckSummary'
 import { ImportCsvDialog } from './ImportCsvDialog'
+import { cardStatus } from '../../domain/cardFilter'
 
 /** Listener limit for the card browser. Above this the table shows the newest cards only. */
 export const DECK_CARDS_LIMIT = 2000
@@ -43,6 +44,8 @@ export function DeckPage() {
   return <DeckView key={deck.id} deck={deck} decks={decks.data} />
 }
 
+const ICON_BTN = 'flex size-12 shrink-0 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100 disabled:opacity-40'
+
 type DialogName = 'menu' | 'add' | 'edit' | 'import' | 'delete' | null
 
 function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
@@ -55,6 +58,19 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const loaded = cards.status === 'ready' ? cards.data : []
   // Phones: the card list comes first and adding a card opens a sheet from the FAB. Wider screens keep the form inline.
   const isMobile = useIsMobile()
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  const counts = useMemo<StatusCounts | null>(() => {
+    if (cards.status !== 'ready') return null
+    const c = { notStudied: 0, learning: 0, mastered: 0 }
+    for (const card of cards.data) {
+      const s = cardStatus(card)
+      if (s === 'new') c.notStudied++
+      else if (s === 'review') c.mastered++
+      else c.learning++ // learning + relearning
+    }
+    return c
+  }, [cards])
 
   async function exportCsv() {
     setBusy('export')
@@ -86,70 +102,51 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-24 md:p-0">
-      <header className="flex items-center gap-2">
-        <Link to="/decks" className="flex size-12 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100" aria-label="Về danh sách deck">
-          <ArrowLeft size={24} aria-hidden="true" />
+    <div className="mx-auto max-w-7xl pb-28 md:p-0">
+      {/* App bar: back on the left, search / export / more on the right */}
+      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+        <Link to="/decks" className={ICON_BTN} aria-label="Về danh sách bộ thẻ">
+          <ArrowLeft size={26} aria-hidden="true" />
         </Link>
-        <span className="hidden sm:block">
-          <DeckBadge color={deck.color} />
-        </span>
-        <div className="mr-auto min-w-0 pl-1 sm:pl-0">
-          <h1 className="truncate text-xl font-bold md:text-2xl">{deck.name}</h1>
-          <p className="text-sm text-ink-soft">
-            {cards.status === 'ready' ? `${loaded.length} thẻ` : '…'}
-            <span className="hidden sm:inline"> · {deck.newPerDay} mới/ngày</span>
-          </p>
-        </div>
-        <Link to={`/study/${deck.id}`} className={`${btn.primary} shrink-0`}>
-          <Play size={18} fill="currentColor" aria-hidden="true" /> Ôn
-        </Link>
-        <button className="flex size-12 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100 md:hidden" aria-label="Thêm tùy chọn" onClick={() => setDialog('menu')}>
-          <MoreHorizontal size={24} aria-hidden="true" />
+        <span className="mr-auto" />
+        <button type="button" className={ICON_BTN} aria-label="Tìm thẻ" aria-pressed={searchOpen} onClick={() => setSearchOpen((v) => !v)}>
+          <Search size={24} aria-hidden="true" />
         </button>
-        <div className="hidden items-center gap-1 md:flex">
-          <button className={btn.secondary} onClick={() => setDialog('import')}>
-            Nhập CSV
-          </button>
-          <button className={btn.secondary} onClick={() => void exportCsv()} disabled={busy !== null}>
-            {busy === 'export' ? 'Đang xuất…' : 'Xuất CSV'}
-          </button>
-          <button className={btn.ghost} onClick={() => setDialog('edit')}>
-            Sửa
-          </button>
-          <button className={btn.danger} onClick={() => setDialog('delete')}>
-            Xóa
-          </button>
-        </div>
+        <button type="button" className={ICON_BTN} aria-label="Xuất CSV" disabled={busy !== null} onClick={() => void exportCsv()}>
+          <Share size={24} aria-hidden="true" />
+        </button>
+        <button type="button" className={ICON_BTN} aria-label="Thêm tùy chọn" onClick={() => setDialog('menu')}>
+          <MoreVertical size={24} aria-hidden="true" />
+        </button>
       </header>
 
-      {error && <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">{error}</p>}
+      <div className="space-y-6 px-4 pt-5 md:px-0">
+        <h1 className="text-3xl leading-tight font-bold break-words">{deck.name}</h1>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        {!isMobile && <AddCardForm deck={deck} existing={loaded} />}
-        <section className="min-w-0">
-          {cards.status === 'loading' && <ListSkeleton rows={3} />}
-          {cards.status === 'error' && <ErrorState message="Không tải được thẻ." />}
-          {cards.status === 'ready' && (
-            <>
-              {loaded.length >= DECK_CARDS_LIMIT && (
-                <p className="mb-3 text-sm text-ink-soft">
-                  Chỉ hiện {DECK_CARDS_LIMIT} thẻ mới nhất.
-                </p>
-              )}
-              <CardTable cards={loaded} decks={decks} />
-            </>
-          )}
-        </section>
+        {error && <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">{error}</p>}
+
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="min-w-0 space-y-6">
+            <DeckSummary deck={deck} counts={counts} />
+            {cards.status === 'loading' && <ListSkeleton rows={3} />}
+            {cards.status === 'error' && <ErrorState message="Không tải được thẻ." />}
+            {cards.status === 'ready' && counts && (
+              <>
+                {loaded.length >= DECK_CARDS_LIMIT && <p className="text-sm text-ink-soft">Chỉ hiện {DECK_CARDS_LIMIT} thẻ mới nhất.</p>}
+                <CardTable cards={loaded} decks={decks} counts={counts} searchOpen={searchOpen} onCloseSearch={() => setSearchOpen(false)} />
+              </>
+            )}
+          </div>
+          {!isMobile && <AddCardForm deck={deck} existing={loaded} />}
+        </div>
       </div>
 
       <Dialog open={dialog === 'menu'} onClose={() => setDialog(null)} title={deck.name}>
         <ul className="-mx-2 space-y-1">
           {[
             { icon: Upload, label: 'Nhập CSV', run: () => setDialog('import'), danger: false },
-            { icon: Download, label: 'Xuất CSV', run: () => { setDialog(null); void exportCsv() }, danger: false },
-            { icon: Pencil, label: 'Sửa deck', run: () => setDialog('edit'), danger: false },
-            { icon: Trash2, label: 'Xóa deck', run: () => setDialog('delete'), danger: true },
+            { icon: Pencil, label: 'Sửa bộ thẻ', run: () => setDialog('edit'), danger: false },
+            { icon: Trash2, label: 'Xóa bộ thẻ', run: () => setDialog('delete'), danger: true },
           ].map((item) => (
             <li key={item.label}>
               <button type="button" onClick={item.run} className={`flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 text-left text-base font-medium hover:bg-brand-50 active:bg-brand-100 ${item.danger ? 'text-again' : ''}`}>
