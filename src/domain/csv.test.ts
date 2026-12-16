@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardsToCsv, guessMapping, parseCsv, rowsToDrafts } from './csv'
+import { cardsToCsv, deckNameFromFile, guessMapping, parseCsv, parseWithSeparator, rowsToDrafts } from './csv'
 
 describe('parseCsv', () => {
   it('handles quotes, embedded newlines and a BOM', () => {
@@ -54,5 +54,24 @@ describe('cardsToCsv', () => {
     const csv = cardsToCsv(cards)
     expect(csv.startsWith('﻿front,back')).toBe(true)
     expect(parseCsv(csv).rows).toEqual([['front', 'back'], ...cards.map((c) => [c.front, c.back])])
+  })
+})
+
+describe('parseWithSeparator', () => {
+  it('splits dash lines at the first " - " only', () => {
+    const t = parseWithSeparator('cat - con mèo\n\nwell-known - nổi tiếng - phổ biến\nbroken line', 'dash')
+    expect(t.rows).toEqual([['cat', 'con mèo'], ['well-known', 'nổi tiếng - phổ biến'], ['broken line']])
+  })
+
+  it('forces the chosen delimiter instead of detecting it', () => {
+    expect(parseWithSeparator('a,b;c\nd,e;f', 'semicolon').rows).toEqual([['a,b', 'c'], ['d,e', 'f']])
+    expect(parseWithSeparator('a\tb', 'tab').rows).toEqual([['a', 'b']])
+  })
+})
+
+describe('deckNameFromFile', () => {
+  it('drops the extension and underscores', () => {
+    expect(deckNameFromFile('vocab_unit_1.csv')).toBe('vocab unit 1')
+    expect(deckNameFromFile('notes')).toBe('notes')
   })
 })

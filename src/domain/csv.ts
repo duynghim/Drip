@@ -10,9 +10,9 @@ export interface CsvTable {
 }
 
 /** Parses CSV/TSV text. The delimiter is detected (comma, tab, semicolon, pipe). */
-export function parseCsv(text: string): CsvTable {
+export function parseCsv(text: string, delimiter = ''): CsvTable {
   const result = Papa.parse<string[]>(text.replace(/^﻿/, ''), {
-    delimiter: '', // auto-detect
+    delimiter, // '' = auto-detect
     skipEmptyLines: 'greedy',
   })
   return {
@@ -20,6 +20,42 @@ export function parseCsv(text: string): CsvTable {
     delimiter: result.meta.delimiter,
     errors: result.errors.map((e) => (e.row === undefined ? e.message : `Row ${e.row + 1}: ${e.message}`)),
   }
+}
+
+/** How pasted text is split into columns. 'dash' = one card per line, "front - back", split at the first " - ". */
+export type Separator = 'auto' | 'tab' | 'comma' | 'semicolon' | 'dash'
+
+export const SEPARATORS: readonly { id: Separator; name: string }[] = [
+  { id: 'auto', name: 'Auto' },
+  { id: 'tab', name: 'Tab' },
+  { id: 'comma', name: 'Comma' },
+  { id: 'semicolon', name: 'Semicolon' },
+  { id: 'dash', name: 'Dash ( - )' },
+]
+
+const DELIMITERS: Record<Exclude<Separator, 'auto' | 'dash'>, string> = { tab: '\t', comma: ',', semicolon: ';' }
+
+/** Splits each non-empty line at the first " - ". Lines without it become a single column (invalid card). */
+function parseDashLines(text: string): CsvTable {
+  const rows = text
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => {
+      const at = line.indexOf(' - ')
+      return at < 0 ? [line.trim()] : [line.slice(0, at).trim(), line.slice(at + 3).trim()]
+    })
+  return { rows, delimiter: ' - ', errors: [] }
+}
+
+export function parseWithSeparator(text: string, separator: Separator): CsvTable {
+  if (separator === 'dash') return parseDashLines(text)
+  return parseCsv(text, separator === 'auto' ? '' : DELIMITERS[separator])
+}
+
+/** File name without its extension, as a default deck name. */
+export function deckNameFromFile(fileName: string): string {
+  return fileName.replace(/\.[^./\\]+$/, '').replace(/[_]+/g, ' ').trim().slice(0, 100)
 }
 
 export interface ColumnMapping {

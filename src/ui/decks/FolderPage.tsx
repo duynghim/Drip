@@ -1,4 +1,4 @@
-import { ArrowLeft, MoreVertical, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, MoreVertical, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { deleteFolder } from '../../data/folders'
@@ -9,6 +9,7 @@ import { btn } from '../shared/classes'
 import { Dialog } from '../shared/Dialog'
 import { EmptyState, ErrorState, ListSkeleton } from '../shared/states'
 import { DeckFormDialog } from './DeckFormDialog'
+import { ImportCardsDialog } from './ImportCardsDialog'
 import { DeckRow } from './DeckRow'
 import { FolderFormDialog } from './FolderFormDialog'
 import { useDueByDeck } from './rowUtils'
@@ -47,7 +48,7 @@ export function FolderPage() {
   return <FolderView key={folder.id} folder={folder} />
 }
 
-type DialogName = 'menu' | 'rename' | 'delete' | 'newDeck' | null
+type DialogName = 'menu' | 'rename' | 'delete' | 'newDeck' | 'import' | null
 
 function FolderView({ folder }: { folder: Folder }) {
   const { uid } = useUser()
@@ -137,6 +138,7 @@ function FolderView({ folder }: { folder: Folder }) {
       <Dialog open={dialog === 'menu'} onClose={() => setDialog(null)} title={folder.name}>
         <ul className="-mx-2 space-y-1">
           {[
+            { icon: Upload, label: 'Import deck', run: () => setDialog('import'), danger: false },
             { icon: Pencil, label: 'Rename folder', run: () => setDialog('rename'), danger: false },
             { icon: Trash2, label: 'Delete folder', run: () => setDialog('delete'), danger: true },
           ].map((item) => (
@@ -152,6 +154,12 @@ function FolderView({ folder }: { folder: Folder }) {
           ))}
         </ul>
       </Dialog>
+      <ImportCardsDialog
+        open={dialog === 'import'}
+        onClose={() => setDialog(null)}
+        target={{ kind: 'new', folderId: folder.id, color: (inFolder.length % 7) + 1 }}
+        onOpenDeck={(id) => navigate(`/decks/${id}`)}
+      />
       <FolderFormDialog open={dialog === 'rename'} onClose={() => setDialog(null)} folder={folder} />
       <DeckFormDialog
         open={dialog === 'newDeck'}

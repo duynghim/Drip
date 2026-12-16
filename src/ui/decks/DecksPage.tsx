@@ -1,4 +1,4 @@
-import { ChevronRight, Folder as FolderIcon, FolderPlus, Plus } from 'lucide-react'
+import { ChevronRight, Folder as FolderIcon, FolderPlus, Plus, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useDecks, useFolders } from '../data/hooks'
@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, ListSkeleton } from '../shared/states'
 import { DeckFormDialog } from './DeckFormDialog'
 import { DeckRow } from './DeckRow'
 import { FolderFormDialog } from './FolderFormDialog'
+import { ImportCardsDialog } from './ImportCardsDialog'
 import { ROW, useDueByDeck } from './rowUtils'
 
 export function DecksPage() {
@@ -14,7 +15,7 @@ export function DecksPage() {
   const folders = useFolders()
   const dueByDeck = useDueByDeck()
   const navigate = useNavigate()
-  const [dialog, setDialog] = useState<'deck' | 'folder' | null>(null)
+  const [dialog, setDialog] = useState<'deck' | 'folder' | 'import' | null>(null)
 
   const folderList = useMemo(() => (folders.status === 'ready' ? folders.data : []), [folders])
   const allDecks = useMemo(() => (decks.status === 'ready' ? decks.data : []), [decks])
@@ -45,6 +46,14 @@ export function DecksPage() {
     <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-3xl font-bold">Decks</h1>
+        <button
+          type="button"
+          className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"
+          aria-label="Import deck"
+          onClick={() => setDialog('import')}
+        >
+          <Upload size={24} aria-hidden="true" />
+        </button>
         <button
           type="button"
           className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"
@@ -121,6 +130,12 @@ export function DecksPage() {
         onClose={() => setDialog(null)}
         defaultColor={(deckList.length % 7) + 1}
         onCreated={(id) => navigate(`/decks/${id}`)}
+      />
+      <ImportCardsDialog
+        open={dialog === 'import'}
+        onClose={() => setDialog(null)}
+        target={{ kind: 'new', color: (deckList.length % 7) + 1 }}
+        onOpenDeck={(id) => navigate(`/decks/${id}`)}
       />
       <FolderFormDialog open={dialog === 'folder'} onClose={() => setDialog(null)} onCreated={(id) => navigate(`/decks/folder/${id}`)} />
     </div>

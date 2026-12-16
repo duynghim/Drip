@@ -34,7 +34,7 @@ import { Dialog } from '../shared/Dialog'
 import { downloadText, safeFileName } from '../shared/download'
 import { ErrorState, ListSkeleton } from '../shared/states'
 import { showToast } from '../shared/toast'
-import { ImportCsvDialog } from './ImportCsvDialog'
+import { ImportCardsDialog } from './ImportCardsDialog'
 
 /** Route /decks/:deckId/settings */
 export function DeckSettingsPage() {
@@ -185,7 +185,7 @@ function Settings({ deck }: { deck: Deck }) {
       <PerDayDialog open={dialog === 'perDay'} onClose={close} deck={deck} />
       <MoveDialog open={dialog === 'folder'} onClose={close} deck={deck} />
       <LookDialog open={dialog === 'look'} onClose={close} deck={deck} />
-      <ImportCsvDialog open={dialog === 'import'} onClose={close} deck={deck} />
+      <ImportCardsDialog open={dialog === 'import'} onClose={close} target={{ kind: 'deck', deck }} />
 
       <Dialog open={dialog === 'reset'} onClose={close} title="Reset progress?">
         <p className="text-ink-soft">
