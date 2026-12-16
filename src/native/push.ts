@@ -6,20 +6,21 @@ const CHANNEL_ID = 'review'
 
 export type PushPermission = 'unsupported' | 'granted' | 'denied' | 'prompt'
 
-async function messaging() {
-  const { FirebaseMessaging } = await import('@capacitor-firebase/messaging')
-  return FirebaseMessaging
+// Resolves to the module, never to the plugin object itself: a Capacitor plugin is a Proxy that answers every
+// property (including `then`) with a native call, so returning it from an async function never resolves.
+async function messagingModule() {
+  return import('@capacitor-firebase/messaging')
 }
 
 export async function getPushPermission(): Promise<PushPermission> {
   if (!isNative) return 'unsupported'
-  const { receive } = await (await messaging()).checkPermissions()
+  const { receive } = await (await messagingModule()).FirebaseMessaging.checkPermissions()
   if (receive === 'granted') return 'granted'
   return receive === 'denied' ? 'denied' : 'prompt'
 }
 
 async function ensureChannel(): Promise<void> {
-  const [plugin, { Importance }] = await Promise.all([messaging(), import('@capacitor-firebase/messaging')])
+  const { FirebaseMessaging: plugin, Importance } = await messagingModule()
   await plugin.createChannel({
     id: CHANNEL_ID,
     name: 'Review reminders',
@@ -35,7 +36,7 @@ async function ensureChannel(): Promise<void> {
 export async function enablePush(uid: string, onStep: (name: string) => void = () => {}): Promise<'granted' | 'denied'> {
   if (!isNative) return 'denied'
   onStep('loading plugin')
-  const plugin = await step('plugin', withTimeout(messaging(), 10_000))
+  const { FirebaseMessaging: plugin } = await step('plugin', withTimeout(messagingModule(), 10_000))
   onStep('asking permission')
   const { receive } = await step('permission', withTimeout(plugin.requestPermissions(), 60_000))
   if (receive !== 'granted') return 'denied'
@@ -65,7 +66,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 export async function disablePush(uid: string): Promise<void> {
   if (!isNative) return
   try {
-    const { token } = await (await messaging()).getToken()
+    const { token } = await (await messagingModule()).FirebaseMessaging.getToken()
     // Wait briefly for the server: if the caller signs out right after, the delete would lose its auth.
     // Offline, `synced` never resolves, hence the timeout.
     await Promise.race([unregisterDevice(uid, token).synced, new Promise((resolve) => setTimeout(resolve, 3000))])
@@ -87,7 +88,7 @@ interface ListenerOptions {
  */
 export async function startPush({ uid, navigate, showToast }: ListenerOptions): Promise<() => void> {
   if (!isNative || (await getPushPermission()) !== 'granted') return () => {}
-  const plugin = await messaging()
+  const { FirebaseMessaging: plugin } = await messagingModule()
   await ensureChannel()
 
   const { token } = await plugin.getToken()
