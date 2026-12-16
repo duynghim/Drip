@@ -35,12 +35,26 @@ async function ensureChannel(): Promise<void> {
 export async function enablePush(uid: string): Promise<'granted' | 'denied'> {
   if (!isNative) return 'denied'
   const plugin = await messaging()
-  const { receive } = await plugin.requestPermissions()
+  const { receive } = await step('permission', plugin.requestPermissions())
   if (receive !== 'granted') return 'denied'
-  await ensureChannel()
-  const { token } = await plugin.getToken()
+  await step('channel', ensureChannel())
+  const { token } = await step('token', withTimeout(plugin.getToken(), 15_000))
   registerDevice(uid, token)
   return 'granted'
+}
+
+/** Tags a failure with the step that broke, so the Settings screen can say where it went wrong. */
+async function step<T>(name: string, work: Promise<T>): Promise<T> {
+  try {
+    return await work
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new Error(`${name}: ${detail}`)
+  }
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timed out')), ms))])
 }
 
 /** Forget this device (reminders off or sign out) so the sender stops targeting it. Best effort. */

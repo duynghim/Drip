@@ -39,13 +39,16 @@ function ReminderForm({ settings }: { settings: ReminderSettings }) {
         }
       } catch (error) {
         console.error('[push] enable failed', error)
-        setMessage('Could not enable notifications.')
+        setMessage(`Could not enable notifications (${error instanceof Error ? error.message : 'unknown error'}).`)
         return
       } finally {
         setBusy(false)
       }
     }
-    save({ ...settings, enabled })
+    // The local write shows at once; a server rejection (e.g. rules not deployed) would silently flip the switch back
+    save({ ...settings, enabled }).synced.catch((error: unknown) =>
+      setMessage(`Could not save the setting (${error instanceof Error ? error.message : 'unknown error'}).`),
+    )
   }
 
   function setTime(index: number, value: string) {
