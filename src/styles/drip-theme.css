@@ -31,6 +31,8 @@
   --color-hard:  #B45309;
   --color-good:  #047857;
   --color-easy:  #4F6FC9;
+  /* "Mastered" is a reward, not a rating: bright fresh green (3.3:1 on white, enough for icons and bars) */
+  --color-mastered: #16A34A;
   /* text on the tonal (tinted) grade buttons: >= 4.5:1 on a 12% tint */
   --color-again-ink: #BE123C;
   --color-hard-ink:  #92400E;
@@ -73,6 +75,7 @@
     --color-again-ink: #FDA4AF;
     --color-hard-ink: #FCD34D;
     --color-good-ink: #6EE7B7;
+    --color-mastered: #4ADE80;
     --color-easy-ink: #A5C0FF;
   }
 }
@@ -94,6 +97,7 @@
     --color-again-ink: #FDA4AF;
     --color-hard-ink: #FCD34D;
     --color-good-ink: #6EE7B7;
+    --color-mastered: #4ADE80;
     --color-easy-ink: #A5C0FF;
   }
 :root[data-theme='light'] {

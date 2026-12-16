@@ -59,13 +59,13 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
             <div className="flex h-2.5 overflow-hidden rounded-full bg-ink/8" role="img" aria-label={`${counts.mastered} mastered, ${counts.learning} learning, ${counts.notStudied} not studied`}>
               {total > 0 && (
                 <>
-                  <div className="bg-good" style={{ width: `${(counts.mastered / total) * 100}%` }} />
+                  <div className="bg-mastered" style={{ width: `${(counts.mastered / total) * 100}%` }} />
                   <div className="bg-brand-500" style={{ width: `${(counts.learning / total) * 100}%` }} />
                 </>
               )}
             </div>
             <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-hidden="true">
-              <Legend dot="bg-good" value={counts.mastered} label="Mastered" />
+              <Legend dot="bg-mastered" value={counts.mastered} label="Mastered" />
               <Legend dot="bg-brand-500" value={counts.learning} label="Learning" />
               <Legend dot="bg-ink/10" value={counts.notStudied} label="Not studied" />
             </ul>

@@ -33,7 +33,7 @@ export function DeckSummary({ deck, counts }: { deck: Deck; counts: StatusCounts
       <dl className="mt-7 grid grid-cols-3 divide-x divide-line">
         <Stat icon={CircleDashed} tone="text-ink-soft" value={counts?.notStudied} label="Not studied" />
         <Stat icon={Clock} tone="text-brand-600" value={counts?.learning} label="Learning" />
-        <Stat icon={GraduationCap} tone="text-good" value={counts?.mastered} label="Mastered" />
+        <Stat icon={GraduationCap} tone="text-mastered" value={counts?.mastered} label="Mastered" />
       </dl>
 
       {today === 0 ? (
