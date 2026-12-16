@@ -33,16 +33,12 @@ async function ensureChannel(): Promise<void> {
  * Asks for the notification permission (Android 13+ shows a system dialog), then registers this device.
  * Call it from a tap, not at startup, so the dialog has context.
  */
-export async function enablePush(uid: string, onStep: (name: string) => void = () => {}): Promise<'granted' | 'denied'> {
+export async function enablePush(uid: string): Promise<'granted' | 'denied'> {
   if (!isNative) return 'denied'
-  onStep('loading plugin')
   const { FirebaseMessaging: plugin } = await step('plugin', withTimeout(messagingModule(), 10_000))
-  onStep('asking permission')
   const { receive } = await step('permission', withTimeout(plugin.requestPermissions(), 60_000))
   if (receive !== 'granted') return 'denied'
-  onStep('creating channel')
   await step('channel', withTimeout(ensureChannel(), 10_000))
-  onStep('getting token')
   const { token } = await step('token', withTimeout(plugin.getToken(), 15_000))
   registerDevice(uid, token)
   return 'granted'
