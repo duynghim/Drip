@@ -1,4 +1,4 @@
-import { ArrowLeft, MoreVertical, Pencil, Plus, Search, Share, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, Download, MoreVertical, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
@@ -26,8 +26,18 @@ export function DeckPage() {
   const { deckId } = useParams()
   const decks = useDecks()
 
-  if (decks.status === 'loading') return <div className="p-5"><ListSkeleton rows={2} /></div>
-  if (decks.status === 'error') return <div className="p-5"><ErrorState message="Could not load the deck." /></div>
+  if (decks.status === 'loading')
+    return (
+      <div className="p-5">
+        <ListSkeleton rows={2} />
+      </div>
+    )
+  if (decks.status === 'error')
+    return (
+      <div className="p-5">
+        <ErrorState message="Could not load the deck." />
+      </div>
+    )
 
   const deck = decks.data.find((d) => d.id === deckId)
   if (!deck) {
@@ -59,6 +69,11 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   // Phones: the card list comes first and adding a card opens a sheet from the FAB. Wider screens keep the form inline.
   const isMobile = useIsMobile()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const closeSearch = () => {
+    setSearchOpen(false)
+    setQuery('')
+  }
 
   const counts = useMemo<StatusCounts | null>(() => {
     if (cards.status !== 'ready') return null
@@ -103,53 +118,96 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
 
   return (
     <div className="mx-auto max-w-7xl pb-28 md:p-0">
-      {/* App bar: back on the left, search / export / more on the right */}
-      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
-        <Link to="/decks" className={ICON_BTN} aria-label="Back">
-          <ArrowLeft size={26} aria-hidden="true" />
-        </Link>
-        <span className="mr-auto" />
-        <button type="button" className={ICON_BTN} aria-label="Search" aria-pressed={searchOpen} onClick={() => setSearchOpen((v) => !v)}>
-          <Search size={24} aria-hidden="true" />
-        </button>
-        <button type="button" className={ICON_BTN} aria-label="Export CSV" disabled={busy !== null} onClick={() => void exportCsv()}>
-          <Share size={24} aria-hidden="true" />
-        </button>
-        <button type="button" className={ICON_BTN} aria-label="More" onClick={() => setDialog('menu')}>
-          <MoreVertical size={24} aria-hidden="true" />
-        </button>
-      </header>
+      {searchOpen ? (
+        <header className="sticky top-0 z-10 flex items-center gap-2 bg-surface px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 md:static">
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand-500">
+            <Search size={22} className="shrink-0 text-ink-soft" aria-hidden="true" />
+            <input
+              type="search"
+              autoFocus
+              aria-label="Search cards"
+              placeholder="Search cards"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
+            />
+          </div>
+          <button type="button" onClick={closeSearch} className="h-12 shrink-0 rounded-full px-3 text-base font-medium text-link hover:bg-brand-50">
+            Cancel
+          </button>
+        </header>
+      ) : (
+        /* App bar: back on the left, search / export / more on the right */
+        <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+          <Link to="/decks" className={ICON_BTN} aria-label="Back">
+            <ArrowLeft size={26} aria-hidden="true" />
+          </Link>
+          <span className="mr-auto" />
+          <button type="button" className={ICON_BTN} aria-label="Search" onClick={() => setSearchOpen(true)}>
+            <Search size={24} aria-hidden="true" />
+          </button>
+          <button type="button" className={ICON_BTN} aria-label="Export CSV" disabled={busy !== null} onClick={() => void exportCsv()}>
+            <Download size={24} aria-hidden="true" />
+          </button>
+          <button type="button" className={ICON_BTN} aria-label="More" onClick={() => setDialog('menu')}>
+            <MoreVertical size={24} aria-hidden="true" />
+          </button>
+        </header>
+      )}
 
-      <div className="space-y-6 px-4 pt-5 md:px-0">
-        <h1 className="text-3xl leading-tight font-bold break-words">{deck.name}</h1>
+      <div className={`space-y-6 px-4 md:px-0 ${searchOpen ? 'pt-2' : 'pt-5'}`}>
+        {!searchOpen && <h1 className="text-3xl leading-tight font-bold break-words">{deck.name}</h1>}
 
-        {error && <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">
+            {error}
+          </p>
+        )}
 
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="min-w-0 space-y-6">
-            <DeckSummary deck={deck} counts={counts} />
+            {!searchOpen && <DeckSummary deck={deck} counts={counts} />}
             {cards.status === 'loading' && <ListSkeleton rows={3} />}
             {cards.status === 'error' && <ErrorState message="Could not load cards." />}
             {cards.status === 'ready' && counts && (
               <>
-                {loaded.length >= DECK_CARDS_LIMIT && <p className="text-sm text-ink-soft">Showing the newest {DECK_CARDS_LIMIT} cards.</p>}
-                <CardTable cards={loaded} decks={decks} counts={counts} searchOpen={searchOpen} onCloseSearch={() => setSearchOpen(false)} />
+                {!searchOpen && loaded.length >= DECK_CARDS_LIMIT && <p className="text-sm text-ink-soft">Showing the newest {DECK_CARDS_LIMIT} cards.</p>}
+                <CardTable cards={loaded} decks={decks} counts={counts} searchOpen={searchOpen} query={query} />
               </>
             )}
           </div>
-          {!isMobile && <AddCardForm deck={deck} existing={loaded} />}
+          {!isMobile && !searchOpen && <AddCardForm deck={deck} existing={loaded} />}
         </div>
       </div>
 
       <Dialog open={dialog === 'menu'} onClose={() => setDialog(null)} title={deck.name}>
         <ul className="-mx-2 space-y-1">
           {[
-            { icon: Upload, label: 'Import CSV', run: () => setDialog('import'), danger: false },
-            { icon: Pencil, label: 'Edit deck', run: () => setDialog('edit'), danger: false },
-            { icon: Trash2, label: 'Delete deck', run: () => setDialog('delete'), danger: true },
+            {
+              icon: Upload,
+              label: 'Import CSV',
+              run: () => setDialog('import'),
+              danger: false,
+            },
+            {
+              icon: Pencil,
+              label: 'Edit deck',
+              run: () => setDialog('edit'),
+              danger: false,
+            },
+            {
+              icon: Trash2,
+              label: 'Delete deck',
+              run: () => setDialog('delete'),
+              danger: true,
+            },
           ].map((item) => (
             <li key={item.label}>
-              <button type="button" onClick={item.run} className={`flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 text-left text-base font-medium hover:bg-brand-50 active:bg-brand-100 ${item.danger ? 'text-again' : ''}`}>
+              <button
+                type="button"
+                onClick={item.run}
+                className={`flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 text-left text-base font-medium hover:bg-brand-50 active:bg-brand-100 ${item.danger ? 'text-again' : ''}`}
+              >
                 <item.icon size={22} aria-hidden="true" /> {item.label}
               </button>
             </li>
