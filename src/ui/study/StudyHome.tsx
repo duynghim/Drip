@@ -43,13 +43,14 @@ export function StudyHome() {
       <header className="flex items-center gap-3">
         <DripMark size={40} />
         <h1 className="mr-auto text-2xl font-bold">Drip</h1>
-        <p
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold ring-1 ring-line"
+        <Link
+          to="/activity"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold ring-1 ring-line active:bg-brand-50"
           data-testid="streak"
           aria-label={`${streak}-day streak`}
         >
           <Flame size={18} className="text-hard" aria-hidden="true" /> {streak}
-        </p>
+        </Link>
       </header>
 
       <section className="relative overflow-hidden rounded-sheet bg-gradient-to-br from-brand-100 to-drop-soft p-6 text-ink ring-1 ring-brand-200/60">

@@ -18,6 +18,7 @@ export const router = createBrowserRouter([
       { path: 'decks/:deckId/settings', lazy: async () => ({ Component: (await import('./ui/decks/DeckSettingsPage')).DeckSettingsPage }) },
       { path: 'decks/folder/:folderId', lazy: async () => ({ Component: (await import('./ui/decks/FolderPage')).FolderPage }) },
       { path: 'stats', lazy: async () => ({ Component: (await import('./ui/stats/StatsPage')).StatsPage }) },
+      { path: 'activity', lazy: async () => ({ Component: (await import('./ui/stats/ActivityPage')).ActivityPage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('./ui/settings/SettingsPage')).SettingsPage }) },
     ],
   },

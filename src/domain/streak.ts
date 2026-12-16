@@ -28,3 +28,19 @@ export function computeStreak(activeDays: ReadonlySet<string> | ReadonlyMap<stri
   }
   return streak
 }
+
+/** Longest run of consecutive active study days ever. */
+export function longestStreak(activeDays: ReadonlySet<string> | ReadonlyMap<string, unknown>): number {
+  let best = 0
+  for (const day of activeDays.keys()) {
+    if (activeDays.has(shiftDayKey(day, 1))) continue // not the first day of a run
+    let length = 1
+    let next = shiftDayKey(day, -1)
+    while (activeDays.has(next)) {
+      length++
+      next = shiftDayKey(next, -1)
+    }
+    best = Math.max(best, length)
+  }
+  return best
+}

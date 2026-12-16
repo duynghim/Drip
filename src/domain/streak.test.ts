@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shiftDayKey } from './dates'
-import { answersByDay, computeStreak } from './streak'
+import { answersByDay, computeStreak, longestStreak } from './streak'
 
 describe('shiftDayKey', () => {
   it('moves across month and year ends', () => {
@@ -33,5 +33,11 @@ describe('streak', () => {
     const days = new Set(['2026-12-11', '2026-12-13', '2026-12-15'])
     expect(computeStreak(days, '2026-12-15')).toBe(1)
     expect(computeStreak(new Set<string>(), '2026-12-15')).toBe(0)
+  })
+
+  it('finds the longest run, also across a month end', () => {
+    const days = new Set(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-10', '2026-12-11'])
+    expect(longestStreak(days)).toBe(4)
+    expect(longestStreak(new Set<string>())).toBe(0)
   })
 })
