@@ -18,6 +18,7 @@ export const STATUS_BADGE: Record<CardStatus, string> = {
 export const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'due', label: 'Due' },
+  { value: 'leech', label: 'Leeches' },
   { value: 'new', label: 'New' },
   { value: 'learning', label: 'Learning' },
   { value: 'review', label: 'Review' },

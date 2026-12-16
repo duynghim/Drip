@@ -2,7 +2,15 @@ import { State } from 'ts-fsrs'
 import type { Card } from './types'
 
 export type CardStatus = 'new' | 'learning' | 'review' | 'relearning'
-export type StatusFilter = 'all' | 'due' | CardStatus
+export type StatusFilter = 'all' | 'due' | 'leech' | CardStatus
+
+/** A card forgotten this many times is a leech: the wording is the problem, not the memory. */
+export const LEECH_THRESHOLD = 8
+
+/** Derived from the lapse count, so there is no extra field to store or keep in sync. */
+export function isLeech(card: Card): boolean {
+  return card.fsrs.lapses >= LEECH_THRESHOLD
+}
 
 export function cardStatus(card: Card): CardStatus {
   switch (card.fsrs.state) {
@@ -39,7 +47,9 @@ export function filterCards(cards: readonly Card[], { text, status, dayEnd }: Ca
 
   return cards.filter((card) => {
     const s = cardStatus(card)
-    if (status === 'due') {
+    if (status === 'leech') {
+      if (!isLeech(card)) return false
+    } else if (status === 'due') {
       if (s === 'new' || card.fsrs.dueAt.getTime() >= dayEndMs) return false
     } else if (status !== 'all' && s !== status) {
       return false

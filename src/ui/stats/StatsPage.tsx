@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchRecentRatedLogs, fetchStartedCards } from '../../data/stats'
+import { Link } from 'react-router'
+import { fetchLeeches, fetchRecentRatedLogs, fetchStartedCards } from '../../data/stats'
+import { LEECH_THRESHOLD } from '../../domain/cardFilter'
 import { forecast } from '../../domain/forecast'
 import { shiftDayKey } from '../../domain/dates'
 import { answersByDay, computeStreak } from '../../domain/streak'
 import { computeRetention, type Retention } from '../../domain/stats'
+import type { Card } from '../../domain/types'
+import { plainPreview } from '../decks/cardFormat'
 import { useUser } from '../auth/useAuth'
 import { useDailyRange } from '../data/hooks'
 import { useStudyDay } from '../data/useStudyDay'
@@ -22,6 +26,7 @@ export function StatsPage() {
   const range = useDailyRange(400)
   const [retention, setRetention] = useState<Loaded<Retention>>({ status: 'loading' })
   const [due, setDue] = useState<Loaded<number[]>>({ status: 'loading' })
+  const [leeches, setLeeches] = useState<Loaded<Card[]>>({ status: 'loading' })
 
   useEffect(() => {
     let cancelled = false
@@ -37,6 +42,12 @@ export function StatsPage() {
       .catch((e: unknown) => {
         console.error('[stats] forecast failed', e)
         if (!cancelled) setDue({ status: 'error' })
+      })
+    fetchLeeches(uid, LEECH_THRESHOLD)
+      .then((cards) => !cancelled && setLeeches({ status: 'ready', data: cards }))
+      .catch((e: unknown) => {
+        console.error('[stats] leeches failed', e)
+        if (!cancelled) setLeeches({ status: 'error' })
       })
     return () => {
       cancelled = true
@@ -79,6 +90,22 @@ export function StatsPage() {
         {due.status === 'ready' && <ForecastChart counts={due.data} todayKey={dayKey} />}
       </section>
 
+      {leeches.status === 'ready' && leeches.data.length > 0 && (
+        <section className="space-y-3 rounded-sheet bg-card p-5 ring-1 ring-line">
+          <h2 className="text-lg font-semibold">Leeches ({leeches.data.length})</h2>
+          <p className="text-sm text-ink-soft">Forgotten {LEECH_THRESHOLD}+ times. Rewrite these cards or split them up.</p>
+          <ul className="divide-y divide-line">
+            {leeches.data.map((c) => (
+              <li key={c.id}>
+                <Link to={`/decks/${c.deckId}?filter=leech`} className="flex items-center gap-3 py-3 hover:text-link">
+                  <span className="min-w-0 flex-1 truncate">{plainPreview(c.front, 80)}</span>
+                  <span className="shrink-0 text-sm text-ink-soft">{c.fsrs.lapses} lapses</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

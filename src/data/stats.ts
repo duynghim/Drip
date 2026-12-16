@@ -15,6 +15,12 @@ export async function fetchRecentRatedLogs(uid: string, since: Date, max = 5000)
   return snap.docs.map((d) => ({ rating: d.data().fsrs.rating, state: d.data().fsrs.state }))
 }
 
+/** Cards forgotten at least `min` times, worst first. One-off read. */
+export async function fetchLeeches(uid: string, min: number, max = 200): Promise<Card[]> {
+  const snap = await getDocs(query(cardsCol(uid), where('fsrs.lapses', '>=', min), orderBy('fsrs.lapses', 'desc'), limit(max)))
+  return snap.docs.map((d) => d.data())
+}
+
 /** Every started card (learning/review/relearning), the input of the forecast chart. One-off read. */
 export async function fetchStartedCards(uid: string): Promise<Card[]> {
   const snap = await getDocs(query(cardsCol(uid), where('fsrs.state', 'in', [State.Learning, State.Review, State.Relearning])))

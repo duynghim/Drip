@@ -1,6 +1,6 @@
 import { ArrowDownUp, Check, Clock, ListFilter, MoreVertical } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { cardStatus, filterCards, type StatusFilter } from '../../domain/cardFilter'
+import { cardStatus, filterCards, isLeech, type StatusFilter } from '../../domain/cardFilter'
 import { endOfStudyDayKey } from '../../domain/dates'
 import type { Card, Deck } from '../../domain/types'
 import { useStudyDay } from '../data/useStudyDay'
@@ -22,11 +22,12 @@ interface Props {
   /** Search mode: only the matching cards are shown; the query lives in the app bar. */
   searchOpen: boolean
   query: string
+  initialStatus?: StatusFilter
 }
 
 /** "Cards in deck" block: status split bar, sort + filter, optional search, one card per row. */
-export function CardTable({ cards, decks, counts, searchOpen, query }: Props) {
-  const [status, setStatus] = useState<StatusFilter>('all')
+export function CardTable({ cards, decks, counts, searchOpen, query, initialStatus = 'all' }: Props) {
+  const [status, setStatus] = useState<StatusFilter>(initialStatus)
   const [oldestFirst, setOldestFirst] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
   const [shown, setShown] = useState(PAGE)
@@ -102,6 +103,7 @@ export function CardTable({ cards, decks, counts, searchOpen, query }: Props) {
                     {/* Same chip shape for status and due-now; only the tint differs */}
                     <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                       <span className={`${CHIP} ${STATUS_BADGE[s]}`}>{STATUS_LABEL[s]}</span>
+                      {isLeech(card) && <span className={`${CHIP} bg-again/10 text-again-ink`}>Leech · {card.fsrs.lapses}</span>}
                       {due && (
                         <span className={due.now ? `${CHIP} bg-hard/15 text-hard-ink` : 'inline-flex h-7 items-center gap-1 whitespace-nowrap font-medium text-ink-soft'}>
                           <Clock size={13} aria-hidden="true" /> {due.text}

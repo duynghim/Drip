@@ -11,7 +11,15 @@ export interface Deck {
   name: string
   color: number // 1..7, see ui/shared/deckColors.ts
   icon?: string // key of ui/shared/deckIcons.ts; missing = default icon
+  folderId?: string // missing = not in a folder. May point to a deleted folder (e.g. after a restore): treat as unfiled
   newPerDay: number
+  createdAt: Date
+}
+
+/** Groups decks, e.g. "Java OOP". Purely organisational: cards and scheduling never look at it. */
+export interface Folder {
+  id: string
+  name: string
   createdAt: Date
 }
 

@@ -49,6 +49,11 @@ export function updateCardContent(uid: string, cardId: string, patch: Partial<Ca
   return track(undefined, updateDoc(cardDoc(uid, cardId), { ...patch, updatedAt: Timestamp.fromDate(now) }), 'updateCard')
 }
 
+/** Clears the leech flag by zeroing the lapse count. Review logs keep the full history. */
+export function resetLapses(uid: string, cardId: string, now = new Date()) {
+  return track(undefined, updateDoc(cardDoc(uid, cardId), { 'fsrs.lapses': 0, updatedAt: Timestamp.fromDate(now) }), 'resetLapses')
+}
+
 export function moveCard(uid: string, cardId: string, deckId: string, now = new Date()) {
   return track(undefined, updateDoc(cardDoc(uid, cardId), { deckId, updatedAt: Timestamp.fromDate(now) }), 'moveCard')
 }

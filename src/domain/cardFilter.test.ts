@@ -1,6 +1,6 @@
 import { Rating } from 'ts-fsrs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { filterCards, searchKey } from './cardFilter'
+import { filterCards, isLeech, LEECH_THRESHOLD, searchKey } from './cardFilter'
 import { createScheduler, type Scheduler } from './scheduler'
 import { at, makeCard } from './testUtils'
 import type { Card } from './types'
@@ -21,6 +21,17 @@ beforeAll(async () => {
 })
 
 const ids = (list: Card[]) => list.map((c) => c.id)
+
+describe('leeches', () => {
+  it('flags cards at the lapse threshold and filters them', () => {
+    const base = cards[2]!
+    const leech = { ...base, id: 'x', fsrs: { ...base.fsrs, lapses: LEECH_THRESHOLD } }
+    const almost = { ...base, id: 'y', fsrs: { ...base.fsrs, lapses: LEECH_THRESHOLD - 1 } }
+    expect(isLeech(leech)).toBe(true)
+    expect(isLeech(almost)).toBe(false)
+    expect(ids(filterCards([leech, almost, ...cards], { text: '', status: 'leech', dayEnd }))).toEqual(['x'])
+  })
+})
 
 describe('filterCards', () => {
   it('filters by status', () => {

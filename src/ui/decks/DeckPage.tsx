@@ -1,6 +1,6 @@
 import { ArrowLeft, Download, MoreVertical, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
 import { deleteDeck } from '../../data/decks'
 import { cardsToCsv } from '../../domain/csv'
@@ -61,6 +61,7 @@ type DialogName = 'menu' | 'add' | 'edit' | 'import' | 'delete' | null
 function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
   const { uid } = useUser()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const cards = useDeckCards(deck.id, DECK_CARDS_LIMIT)
   const [dialog, setDialog] = useState<DialogName>(null)
   const [busy, setBusy] = useState<'export' | 'delete' | null>(null)
@@ -172,7 +173,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
             {cards.status === 'ready' && counts && (
               <>
                 {!searchOpen && loaded.length >= DECK_CARDS_LIMIT && <p className="text-sm text-ink-soft">Showing the newest {DECK_CARDS_LIMIT} cards.</p>}
-                <CardTable cards={loaded} decks={decks} counts={counts} searchOpen={searchOpen} query={query} />
+                <CardTable cards={loaded} decks={decks} counts={counts} searchOpen={searchOpen} query={query} initialStatus={params.get('filter') === 'leech' ? 'leech' : 'all'} />
               </>
             )}
           </div>

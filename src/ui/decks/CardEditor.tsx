@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { deleteCard, moveCard, updateCardContent } from '../../data/cards'
+import { deleteCard, moveCard, resetLapses, updateCardContent } from '../../data/cards'
+import { isLeech } from '../../domain/cardFilter'
 import { normalizeDraft, parseTags } from '../../domain/cardDraft'
 import type { Card, Deck } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
@@ -15,6 +16,8 @@ export function CardEditor({ card, decks, onDone }: { card: Card; decks: Deck[];
   const [deckId, setDeckId] = useState(card.deckId)
   const [preview, setPreview] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const leech = isLeech(card)
+  const [clearLeech, setClearLeech] = useState(true)
 
   const draft = normalizeDraft({ front: values.front, back: values.back, tags: parseTags(values.tags) })
 
@@ -25,6 +28,7 @@ export function CardEditor({ card, decks, onDone }: { card: Card; decks: Deck[];
     if (draft.back !== card.back) patch.back = draft.back
     if (!sameTags(draft.tags, card.tags)) patch.tags = draft.tags
     if (Object.keys(patch).length > 0) updateCardContent(uid, card.id, patch)
+    if (leech && clearLeech) resetLapses(uid, card.id)
     if (deckId !== card.deckId) moveCard(uid, card.id, deckId)
     onDone()
   }
@@ -61,6 +65,12 @@ export function CardEditor({ card, decks, onDone }: { card: Card; decks: Deck[];
           <input type="checkbox" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
           Preview
         </label>
+        {leech && (
+          <label className="mb-2.5 flex items-center gap-2 text-sm text-ink-soft">
+            <input type="checkbox" checked={clearLeech} onChange={(e) => setClearLeech(e.target.checked)} />
+            Clear leech flag ({card.fsrs.lapses} lapses)
+          </label>
+        )}
         <div className="ml-auto flex items-center gap-2">
           {confirmDelete ? (
             <>

@@ -4,7 +4,7 @@ import {
   type FirestoreDataConverter,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
-import type { Card, Deck, FsrsCard, FsrsRevlog, ReviewLog } from '../domain/types'
+import type { Card, Deck, Folder, FsrsCard, FsrsRevlog, ReviewLog } from '../domain/types'
 
 // Firestore stores Timestamp, the domain uses Date. This file is the only place that converts.
 // It must not import ./firebase so it stays testable without env config.
@@ -42,13 +42,24 @@ export function deckToDoc(deck: Omit<Deck, 'id'>): DocumentData {
     name: deck.name,
     color: deck.color,
     ...(deck.icon ? { icon: deck.icon } : {}),
+    ...(deck.folderId ? { folderId: deck.folderId } : {}),
     newPerDay: deck.newPerDay,
     createdAt: Timestamp.fromDate(deck.createdAt),
   }
 }
 
 export function deckFromDoc(id: string, d: DocumentData): Deck {
-  return { id, name: d.name, color: d.color, ...(typeof d.icon === 'string' ? { icon: d.icon } : {}), newPerDay: d.newPerDay, createdAt: toDate(d.createdAt, 'createdAt') }
+  return { id, name: d.name, color: d.color, ...(typeof d.icon === 'string' ? { icon: d.icon } : {}), ...(typeof d.folderId === 'string' ? { folderId: d.folderId } : {}), newPerDay: d.newPerDay, createdAt: toDate(d.createdAt, 'createdAt') }
+}
+
+// ---- Folder ----
+
+export function folderToDoc(folder: Omit<Folder, 'id'>): DocumentData {
+  return { name: folder.name, createdAt: Timestamp.fromDate(folder.createdAt) }
+}
+
+export function folderFromDoc(id: string, d: DocumentData): Folder {
+  return { id, name: d.name, createdAt: toDate(d.createdAt, 'createdAt') }
 }
 
 // ---- Card ----
@@ -115,5 +126,6 @@ function converter<T extends { id: string }>(
 }
 
 export const deckConverter = converter<Deck>(deckToDoc, deckFromDoc)
+export const folderConverter = converter<Folder>(folderToDoc, folderFromDoc)
 export const cardConverter = converter<Card>(cardToDoc, cardFromDoc)
 export const reviewLogConverter = converter<ReviewLog>(reviewLogToDoc, reviewLogFromDoc)
