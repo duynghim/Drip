@@ -16,8 +16,9 @@ function requireEnv(name: string): string {
 
 async function main() {
   // Study-day and reminder-time maths use the process time zone (JS Date), so it must be Vietnam's
+  // (Node may report the alias Asia/Saigon, so check the UTC+7 offset, not the name; Vietnam has no DST)
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-  if (tz !== REQUIRED_TZ) throw new Error(`Run with TZ=${REQUIRED_TZ} (process time zone is ${tz})`)
+  if (new Date().getTimezoneOffset() !== -420) throw new Error(`Run with TZ=${REQUIRED_TZ} (process time zone is ${tz})`)
 
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
   const app = initializeApp({
