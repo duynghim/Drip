@@ -114,7 +114,7 @@ function FolderView({ folder }: { folder: Folder }) {
           </EmptyState>
         )}
         {inFolder.length > 0 && (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {inFolder.map((deck) => (
               <li key={deck.id}>
                 <DeckRow deck={deck} dueCount={dueByDeck.get(deck.id) ?? 0} />

@@ -4,7 +4,7 @@ import { NAV } from '../shared/nav'
 
 export function MobileShell() {
   return (
-    <div className="min-h-dvh pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+    <div className="min-h-dvh max-w-full overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
       <Outlet />
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>

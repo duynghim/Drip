@@ -74,7 +74,7 @@ export function DecksPage() {
       {folderList.length > 0 && (
         <section className="space-y-3">
           <h2 className="px-1 text-sm font-medium text-ink-soft">Folders</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {folderList.map((folder) => {
               const info = perFolder.get(folder.id) ?? { decks: 0, due: 0 }
               return (
@@ -102,7 +102,7 @@ export function DecksPage() {
       {unfiled.length > 0 && (
         <section className="space-y-3">
           {folderList.length > 0 && <h2 className="px-1 text-sm font-medium text-ink-soft">Decks</h2>}
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {unfiled.map((deck) => (
               <li key={deck.id}>
                 <DeckRow deck={deck} dueCount={dueByDeck.get(deck.id) ?? 0} />
@@ -115,7 +115,7 @@ export function DecksPage() {
       {archived.length > 0 && (
         <section className="space-y-3">
           <h2 className="px-1 text-sm font-medium text-ink-soft">Archived</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {archived.map((deck) => (
               <li key={deck.id} className="opacity-70">
                 <DeckRow deck={deck} dueCount={0} />
