@@ -1,5 +1,6 @@
-import { AlertCircle, Inbox, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { DripBuddy } from './DripBuddy'
 
 /** Pulsing placeholder block. Respects reduced motion. */
 export function Skeleton({ className = '' }: { className?: string }) {
@@ -20,7 +21,7 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
 export function ErrorState({ message }: { message: string }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-card/95 shadow-[var(--shadow-cloud)] p-8 text-center">
-      <AlertCircle className="text-again" size={32} aria-hidden="true" />
+      <DripBuddy mood="oops" size={72} />
       <p className="text-ink-soft">{message}</p>
       <button type="button" onClick={() => location.reload()} className="min-h-12 rounded-btn bg-brand-50 px-5 font-medium text-link">
         Reload
@@ -29,12 +30,16 @@ export function ErrorState({ message }: { message: string }) {
   )
 }
 
-export function EmptyState({ icon: Icon = Inbox, title, children }: { icon?: LucideIcon; title: string; children?: ReactNode }) {
+export function EmptyState({ icon: Icon, title, children }: { icon?: LucideIcon; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-card bg-card/95 shadow-[var(--shadow-cloud)] p-8 text-center">
-      <span className="flex size-16 items-center justify-center rounded-full bg-brand-50 text-link">
-        <Icon size={28} aria-hidden="true" />
-      </span>
+      {Icon ? (
+        <span className="flex size-16 items-center justify-center rounded-full bg-brand-50 text-link">
+          <Icon size={28} aria-hidden="true" />
+        </span>
+      ) : (
+        <DripBuddy mood="sleepy" size={84} />
+      )}
       <h2 className="text-lg font-semibold">{title}</h2>
       {children && <div className="text-ink-soft">{children}</div>}
     </div>

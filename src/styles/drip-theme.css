@@ -56,7 +56,8 @@
   --radius-card: 28px;
   --radius-sheet: 32px;
   --radius-btn: 9999px; /* every button is a capsule */
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: "Nunito", system-ui, sans-serif;
+  --font-card: "Be Vietnam Pro", system-ui, sans-serif; /* card content only */
 }
 
 /* Dark mode: only the neutral tokens change, hues stay. Unlayered so it beats @theme's :root defaults.

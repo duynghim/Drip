@@ -10,6 +10,7 @@ import { useStudyDay } from '../data/useStudyDay'
 import { isBackupOverdue } from '../shared/backupReminder'
 import { btn } from '../shared/classes'
 import { DeckBadge } from '../shared/DeckBadge'
+import { DripBuddy, type BuddyMood } from '../shared/DripBuddy'
 import { DripMark } from '../shared/DripMark'
 import { EmptyState, ErrorState, ListSkeleton } from '../shared/states'
 import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
@@ -39,6 +40,8 @@ export function StudyHome() {
   const known = deckIds.filter((id) => id in remainingByDeck)
   const totalRemaining = known.length === deckIds.length ? known.reduce((sum, id) => sum + remainingByDeck[id], 0) : null
 
+  const buddyMood: BuddyMood = totalRemaining === 0 ? 'happy' : totalRemaining !== null && totalRemaining > 40 ? 'oops' : 'busy'
+
   return (
     <main className="mx-auto max-w-2xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <header className="flex items-center gap-3">
@@ -56,6 +59,9 @@ export function StudyHome() {
 
       <section className="relative overflow-hidden rounded-sheet bg-card/95 p-6 text-ink shadow-[var(--shadow-cloud)] ring-1 ring-line">
         <Clouds />
+        <div className="absolute right-4 top-1/2 -translate-y-1/2">
+          <DripBuddy mood={buddyMood} size={84} />
+        </div>
         {totalRemaining === 0 && deckIds.length > 0 ? (
           <>
             <p className="relative text-2xl font-semibold">{todayDone > 0 ? 'All done for today!' : 'Nothing to review'}</p>
@@ -153,7 +159,7 @@ function DeckTile({
   return (
     <Link
       to={`/study/${deck.id}`}
-      className="flex min-h-24 items-center gap-4 rounded-sheet bg-card/95 p-4 shadow-[var(--shadow-cloud)] ring-1 ring-line transition active:scale-[0.97] motion-reduce:transition-none"
+      className={`flex min-h-24 items-center gap-4 rounded-sheet bg-linear-to-br ${color.tile} to-card/95 to-60% p-4 shadow-[var(--shadow-cloud)] ring-1 ring-line transition active:scale-[0.97] motion-reduce:transition-none`}
     >
       <DeckBadge color={deck.color} icon={deck.icon} />
       <div className="min-w-0 flex-1">

@@ -99,7 +99,7 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
               <li key={card.id} className="rounded-3xl bg-card/95 shadow-[var(--shadow-cloud)] ring-1 ring-line">
                 <div className="flex items-start gap-1 py-2 pr-1 pl-5">
                   <button type="button" aria-expanded={editing} onClick={toggle} className="min-w-0 flex-1 py-3 text-left">
-                    <span className="line-clamp-3 text-base">{plainPreview(card.front)}</span>
+                    <span className="line-clamp-3 font-card text-base">{plainPreview(card.front)}</span>
                     {/* Same chip shape for status and due-now; only the tint differs */}
                     <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                       <span className={`${CHIP} ${STATUS_BADGE[s]}`}>{STATUS_LABEL[s]}</span>

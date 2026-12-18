@@ -1,4 +1,4 @@
-import { Flame, Hourglass, PartyPopper } from 'lucide-react'
+import { Flame, Hourglass } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router'
 import { formatDuration } from '../../domain/intervals'
@@ -7,6 +7,7 @@ import { computeStreak, answersByDay } from '../../domain/streak'
 import { useStudyDay } from '../data/useStudyDay'
 import { useDailyRange } from '../data/hooks'
 import { btn } from '../shared/classes'
+import { DripBuddy } from '../shared/DripBuddy'
 
 interface Props {
   stats: SessionStats
@@ -23,15 +24,16 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
   const studied = stats.answered > 0
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
+    <div className="relative flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
+      {studied && !waitingLabel && !reduceMotion && <Confetti />}
       <motion.div
         initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-        className="flex size-28 items-center justify-center rounded-full bg-card text-link shadow-[var(--shadow-cloud)] ring-1 ring-line"
+        className={waitingLabel ? 'flex size-28 items-center justify-center rounded-full bg-card text-link shadow-[var(--shadow-cloud)] ring-1 ring-line' : ''}
         aria-hidden="true"
       >
-        {waitingLabel ? <Hourglass size={52} /> : <PartyPopper size={52} />}
+        {waitingLabel ? <Hourglass size={52} /> : <DripBuddy mood="happy" size={120} />}
       </motion.div>
 
       <div>
@@ -74,6 +76,29 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div className="rounded-3xl bg-card p-4 shadow-[var(--shadow-cloud)] ring-1 ring-line">
       <dd className="whitespace-nowrap text-lg font-semibold">{value}</dd>
       <dt className="text-xs text-ink-soft">{label}</dt>
+    </div>
+  )
+}
+
+const CONFETTI_COLORS = ['bg-drop', 'bg-coral', 'bg-mastered', 'bg-hard', 'bg-deck-3']
+
+/** One burst when the session ends: 22 small pieces fly out from behind the icon and fade. Transform + opacity only. */
+function Confetti() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[34%] size-0">
+      {Array.from({ length: 22 }, (_, i) => {
+        const angle = (i / 22) * Math.PI * 2 + (i % 3) * 0.2
+        const dist = 110 + ((i * 37) % 90)
+        return (
+          <motion.span
+            key={i}
+            className={`absolute -ml-1 -mt-1 block h-2.5 w-2 rounded-sm ${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}`}
+            initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 0.6 }}
+            animate={{ x: Math.cos(angle) * dist, y: Math.sin(angle) * dist + 40, opacity: 0, rotate: 240 + i * 25, scale: 1 }}
+            transition={{ duration: 1.1 + (i % 4) * 0.12, ease: 'easeOut' }}
+          />
+        )
+      })}
     </div>
   )
 }

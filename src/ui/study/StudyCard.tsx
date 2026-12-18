@@ -115,7 +115,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
     <>
       <div className="relative mx-4 min-h-0 flex-1 [perspective:1400px]">
         {/* Empty shape of the next card peeking from behind: costs nothing to render */}
-        <div aria-hidden="true" className="absolute inset-x-4 inset-y-2 translate-y-2.5 scale-[0.96] rounded-sheet bg-card/60" />
+        <div aria-hidden="true" className={`absolute inset-0 translate-y-1.5 -rotate-2 rounded-sheet opacity-30 ${accent.bg}`} />
 
         <motion.div
           className="absolute inset-0"
@@ -216,7 +216,7 @@ function Face({
         back ? '[transform:rotateY(180deg)]' : ''
       }`}
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6 font-card">
         {children}
       </div>
     </div>
