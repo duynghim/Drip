@@ -169,7 +169,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
                   type="button"
                   onClick={() => answer(grade)}
                   aria-label={`${BUTTONS[grade].label}, ${labels[grade]}`}
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
+                  className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-[28px] px-1 py-2 transition-transform active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
                 >
                   <span className="text-base font-semibold">{BUTTONS[grade].label}</span>
                   <span className="text-xs font-medium">{labels[grade]}</span>
@@ -182,7 +182,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
               key="show"
               type="button"
               onClick={flip}
-              className="min-h-[72px] w-full rounded-2xl bg-brand-700 text-lg font-semibold text-white shadow-lg shadow-brand-700/25 active:bg-brand-800"
+              className="min-h-[72px] w-full rounded-full bg-brand-700 text-lg font-semibold text-white shadow-[0_10px_24px_rgb(37_120_200/0.3)] transition-transform active:scale-[0.97] active:bg-brand-800 motion-reduce:transition-none"
             >
               Show answer
             </motion.button>
@@ -212,7 +212,7 @@ function Face({
       role="group"
       aria-label={label} // screen readers only; sighted users know which side is up
       aria-hidden={hidden}
-      className={`absolute inset-0 flex flex-col overflow-hidden rounded-sheet bg-card shadow-xl shadow-brand-900/10 ring-1 ring-line [backface-visibility:hidden] ${
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-sheet bg-card shadow-[var(--shadow-cloud)] ring-1 ring-line [backface-visibility:hidden] ${
         back ? '[transform:rotateY(180deg)]' : ''
       }`}
     >

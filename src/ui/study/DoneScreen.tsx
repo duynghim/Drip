@@ -28,7 +28,7 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
         initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-        className="flex size-28 items-center justify-center rounded-full bg-brand-100 text-link"
+        className="flex size-28 items-center justify-center rounded-full bg-card text-link shadow-[var(--shadow-cloud)] ring-1 ring-line"
         aria-hidden="true"
       >
         {waitingLabel ? <Hourglass size={52} /> : <PartyPopper size={52} />}
@@ -50,8 +50,8 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
       )}
 
       {streak !== null && streak > 0 && (
-        <p className="inline-flex items-center gap-2 rounded-full bg-hard/15 px-4 py-2 font-medium">
-          <Flame size={18} className="text-hard" aria-hidden="true" /> {streak}-day streak
+        <p className="inline-flex items-center gap-2 rounded-full bg-coral/15 px-4 py-2 font-medium">
+          <Flame size={18} className="text-coral" aria-hidden="true" /> {streak}-day streak
         </p>
       )}
 
@@ -71,7 +71,7 @@ export function DoneScreen({ stats, waitingLabel, onStudyEarly }: Props) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+    <div className="rounded-3xl bg-card p-4 shadow-[var(--shadow-cloud)] ring-1 ring-line">
       <dd className="whitespace-nowrap text-lg font-semibold">{value}</dd>
       <dt className="text-xs text-ink-soft">{label}</dt>
     </div>

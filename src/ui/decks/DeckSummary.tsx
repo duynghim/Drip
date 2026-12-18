@@ -24,7 +24,7 @@ export function DeckSummary({ deck, counts }: { deck: Deck; counts: StatusCounts
   }, [cards, daily, deck.newPerDay, now])
 
   return (
-    <section className="rounded-[2rem] bg-card px-5 pt-8 pb-6 text-center ring-1 ring-line">
+    <section className="rounded-[2rem] bg-card/95 px-5 pt-8 pb-6 text-center shadow-[var(--shadow-cloud)] ring-1 ring-line">
       <p className="text-6xl font-bold tracking-tight" data-testid="deck-today">
         {today ?? '–'}
       </p>
@@ -37,13 +37,13 @@ export function DeckSummary({ deck, counts }: { deck: Deck; counts: StatusCounts
       </dl>
 
       {today === 0 ? (
-        <span className="mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl bg-brand-50 text-lg font-medium text-ink-soft">
+        <span className="mt-7 flex min-h-16 w-full items-center justify-center rounded-full bg-brand-50 text-lg font-medium text-ink-soft">
           Done for today
         </span>
       ) : (
         <Link
           to={`/study/${deck.id}`}
-          className="mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl bg-brand-700 text-lg font-semibold text-white active:bg-brand-800"
+          className="mt-7 flex min-h-16 w-full items-center justify-center rounded-full bg-brand-700 text-lg font-semibold text-white shadow-[0_10px_24px_rgb(37_120_200/0.3)] transition-transform active:scale-[0.97] active:bg-brand-800 motion-reduce:transition-none"
         >
           Study cards
         </Link>

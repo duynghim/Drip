@@ -115,7 +115,8 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
         <div className="min-w-0 flex-1">
           <p className="truncate text-center text-sm font-medium">{title}</p>
           <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${accent.bg}`} style={{ width: `${progress * 100}%` }} />
+            {/* scaleX instead of width: animates on the compositor, springs a little past each step */}
+            <motion.div className={`h-full origin-left rounded-full ${accent.bg}`} initial={false} animate={{ scaleX: progress }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} />
           </div>
         </div>
         <button
