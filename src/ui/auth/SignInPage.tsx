@@ -32,7 +32,7 @@ export function SignInPage() {
         type="button"
         onClick={handleSignIn}
         disabled={busy}
-        className="min-h-14 w-full max-w-xs rounded-btn bg-brand-700 px-5 font-semibold text-white shadow-lg shadow-brand-700/25 transition active:bg-brand-800 disabled:opacity-60"
+        className="min-h-14 w-full max-w-xs rounded-btn bg-brand-700 px-5 font-semibold text-white shadow-[0_10px_24px_rgb(37_120_200/0.3)] transition active:scale-[0.97] active:bg-brand-800 motion-reduce:transition-none disabled:opacity-60"
       >
         {busy ? 'Opening Google…' : 'Sign in with Google'}
       </button>

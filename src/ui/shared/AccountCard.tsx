@@ -6,7 +6,7 @@ export function AccountCard() {
   const user = useUser()
 
   return (
-    <div className="flex items-center gap-3 rounded-sheet bg-card p-4 ring-1 ring-line">
+    <div className="flex items-center gap-3 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-4 ring-1 ring-line">
       {user.photoUrl ? (
         // Google avatars can 403 when a referrer is sent
         <img src={user.photoUrl} alt="" referrerPolicy="no-referrer" className="size-10 rounded-full" />

@@ -96,7 +96,7 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
             const editing = editingId === card.id
             const toggle = () => setEditingId(editing ? null : card.id)
             return (
-              <li key={card.id} className="rounded-3xl bg-card ring-1 ring-line">
+              <li key={card.id} className="rounded-3xl bg-card/95 shadow-[var(--shadow-cloud)] ring-1 ring-line">
                 <div className="flex items-start gap-1 py-2 pr-1 pl-5">
                   <button type="button" aria-expanded={editing} onClick={toggle} className="min-w-0 flex-1 py-3 text-left">
                     <span className="line-clamp-3 text-base">{plainPreview(card.front)}</span>

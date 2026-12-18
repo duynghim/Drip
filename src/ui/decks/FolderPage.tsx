@@ -78,7 +78,7 @@ function FolderView({ folder }: { folder: Folder }) {
 
   return (
     <div className="mx-auto max-w-5xl pb-28 md:p-0">
-      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card/90 px-2 backdrop-blur pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
         <Link to="/decks" className={ICON_BTN} aria-label="Back">
           <ArrowLeft size={26} aria-hidden="true" />
         </Link>
@@ -128,7 +128,7 @@ function FolderView({ folder }: { folder: Folder }) {
         <button
           type="button"
           onClick={() => setDialog('newDeck')}
-          className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-lg shadow-brand-700/30 active:bg-brand-800"
+          className="fixed right-5 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-full bg-coral text-white shadow-[0_10px_24px_rgb(255_90_102/0.35)] transition-transform active:scale-90 motion-reduce:transition-none"
           aria-label="New deck"
         >
           <Plus size={28} aria-hidden="true" />

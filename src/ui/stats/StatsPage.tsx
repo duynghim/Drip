@@ -78,12 +78,12 @@ export function StatsPage() {
         />
       </dl>
 
-      <section className="space-y-3 rounded-sheet bg-card p-5 ring-1 ring-line">
+      <section className="space-y-3 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-1 ring-line">
         <h2 className="text-lg font-semibold">History</h2>
         {range.status === 'loading' ? <Skeleton className="h-28" /> : <Heatmap counts={counts} todayKey={dayKey} />}
       </section>
 
-      <section className="space-y-3 rounded-sheet bg-card p-5 ring-1 ring-line">
+      <section className="space-y-3 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-1 ring-line">
         <h2 className="text-lg font-semibold">Forecast ({FORECAST_DAYS} days)</h2>
         {due.status === 'loading' && <Skeleton className="h-32" />}
         {due.status === 'error' && <p className="text-again">Could not load the forecast.</p>}
@@ -91,7 +91,7 @@ export function StatsPage() {
       </section>
 
       {leeches.status === 'ready' && leeches.data.length > 0 && (
-        <section className="space-y-3 rounded-sheet bg-card p-5 ring-1 ring-line">
+        <section className="space-y-3 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-1 ring-line">
           <h2 className="text-lg font-semibold">Leeches ({leeches.data.length})</h2>
           <p className="text-sm text-ink-soft">Forgotten {LEECH_THRESHOLD}+ times. Rewrite these cards or split them up.</p>
           <ul className="divide-y divide-line">
@@ -112,7 +112,7 @@ export function StatsPage() {
 
 function Tile({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+    <div className="rounded-3xl bg-card/95 shadow-[var(--shadow-cloud)] p-4 ring-1 ring-line">
       <dt className="text-sm text-ink-soft">{label}</dt>
       <dd className="mt-1 text-3xl font-semibold text-link">{value}</dd>
       <dd className="text-sm text-ink-soft">{unit || ' '}</dd>

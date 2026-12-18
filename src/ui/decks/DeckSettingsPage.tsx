@@ -140,7 +140,7 @@ function Settings({ deck }: { deck: Deck }) {
 
   return (
     <div className="mx-auto max-w-2xl pb-28 md:p-0">
-      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card/90 px-2 backdrop-blur pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
         <Link to={`/decks/${deck.id}`} className={ICON_BTN} aria-label="Back">
           <ArrowLeft size={26} aria-hidden="true" />
         </Link>
@@ -213,7 +213,7 @@ function Settings({ deck }: { deck: Deck }) {
 }
 
 function Group({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-line overflow-hidden rounded-sheet bg-card px-2 ring-1 ring-line">{children}</ul>
+  return <ul className="divide-y divide-line overflow-hidden rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] px-2 ring-1 ring-line">{children}</ul>
 }
 
 function Row({
