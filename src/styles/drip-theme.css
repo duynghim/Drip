@@ -1,27 +1,32 @@
-/* Drip design tokens (Tailwind v4 @theme). Pastel periwinkle; primary fill = #5470C4 (white text 4.7:1) */
+/* Drip design tokens (Tailwind v4 @theme). Coral Cumulus: daylight sky blue + coral accent; primary fill = #2578C8 (white text 4.6:1) */
 @theme {
-  --color-brand-50:  #F3F6FD;
-  --color-brand-100: #E4EBFA;
-  --color-brand-200: #CCD9F5;
-  --color-brand-300: #AABFEE;
-  --color-brand-400: #869FE2;
-  --color-brand-500: #6A86D6;
-  --color-brand-600: #5A76CC;
-  --color-brand-700: #5470C4; /* primary fill */
-  --color-brand-800: #4660B0; /* pressed */
-  --color-brand-900: #354A8A;
-  --color-brand-950: #222F5A;
+  --color-brand-50:  #EEF8FE;
+  --color-brand-100: #DAEFFC;
+  --color-brand-200: #B9E0F8;
+  --color-brand-300: #8FCBF4;
+  --color-brand-400: #62B6F2;
+  --color-brand-500: #3EA3F0;
+  --color-brand-600: #2F8BDC;
+  --color-brand-700: #2578C8; /* primary fill */
+  --color-brand-800: #1E65AC; /* pressed */
+  --color-brand-900: #174D82;
+  --color-brand-950: #0F3254;
 
-  --color-drop:       #7CC4F0; /* accent: progress, streak */
-  --color-drop-soft:  #E3F1FB;
+  --color-drop:       #3EA3F0; /* accent: progress, streak */
+  --color-drop-soft:  #E3F4FD;
 
-  --color-ink:        #0F172A;
-  --color-ink-soft:   #475569; /* 7.6:1 on white */
-  --color-link:       #3E5DB5; /* brand text: 5.7:1 on surface; lighter in dark mode */
-  --color-line:       #E6EBF6; /* hairlines and card borders */
+  --color-ink:        #17293A;
+  --color-ink-soft:   #4A6176; /* 6.2:1 on white */
+  --color-link:       #1F6AB0; /* brand text: 5.6:1 on white; lighter in dark mode */
+  --color-line:       #D3E9F6; /* hairlines and card borders */
   --color-warn:       #B45309; /* warning text; the 'hard' fill is too dark for text in dark mode */
-  --color-surface:    #F6F8FD;
+  --color-surface:    #DFF5FE; /* bottom of the sky gradient, see --sky-gradient */
   --color-card:       #FFFFFF;
+  --color-coral:     #FF5A66; /* accent: streak flame, wordmark gradient end */
+  --color-coral-soft: #FF8A8F;
+  --sky-gradient: linear-gradient(#BDE9FB, #DFF5FE 55%);
+  --shadow-cloud: 0 8px 24px rgb(62 163 240 / 0.16);
+
   --color-night:      #0B1226;
   --color-night-card: #16203D;
 
@@ -30,17 +35,17 @@
   --color-again: #E11D48;
   --color-hard:  #B45309;
   --color-good:  #047857;
-  --color-easy:  #4F6FC9;
+  --color-easy:  #2578C8;
   /* "Mastered" is a reward, not a rating: bright fresh green (3.3:1 on white, enough for icons and bars) */
   --color-mastered: #16A34A;
   /* text on the tonal (tinted) grade buttons: >= 4.5:1 on a 12% tint */
   --color-again-ink: #BE123C;
   --color-hard-ink:  #92400E;
   --color-good-ink:  #065F46;
-  --color-easy-ink:  #2F4A9E;
+  --color-easy-ink:  #1B5E9C;
 
   /* deck colors: muted to sit with the pastel brand; white icons on them stay >= 3:1 */
-  --color-deck-1: #5470C4;
+  --color-deck-1: #2578C8;
   --color-deck-2: #2F80A8;
   --color-deck-3: #7C5CC4;
   --color-deck-4: #2E8A6A;
@@ -50,7 +55,7 @@
 
   --radius-card: 28px;
   --radius-sheet: 32px;
-  --radius-btn: 18px;
+  --radius-btn: 9999px; /* every button is a capsule */
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
@@ -59,46 +64,50 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-surface: #0B1020;
-    --color-card: #161E38;
+    --color-surface: #0A1626;
+    --color-card: #12233A;
     --color-ink: #E8EDFB;
     --color-ink-soft: #A3AFCC; /* 7.3:1 on card */
-    --color-link: #8FB0FF;
-    --color-line: #26315A;
-    --color-brand-50: #1C2850;
-    --color-brand-100: #26356B;
-    --color-brand-200: #34478A;
-    --color-brand-400: #4F78E8;
-    --color-brand-600: #3A63E0;
-    --color-drop-soft: #1B2E4A;
+    --color-link: #7CC4F0;
+    --color-line: #20395A;
+    --color-brand-50: #12304D;
+    --color-brand-100: #1A4268;
+    --color-brand-200: #245885;
+    --color-brand-400: #3EA3F0;
+    --color-brand-600: #2F8BDC;
+    --color-drop-soft: #17304C;
+    --sky-gradient: none;
+    --shadow-cloud: none;
     --color-warn: #FBBF24;
     --color-again-ink: #FDA4AF;
     --color-hard-ink: #FCD34D;
     --color-good-ink: #6EE7B7;
     --color-mastered: #4ADE80;
-    --color-easy-ink: #A5C0FF;
+    --color-easy-ink: #9DD2F8;
   }
 }
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-surface: #0B1020;
-    --color-card: #161E38;
+    --color-surface: #0A1626;
+    --color-card: #12233A;
     --color-ink: #E8EDFB;
     --color-ink-soft: #A3AFCC; /* 7.3:1 on card */
-    --color-link: #8FB0FF;
-    --color-line: #26315A;
-    --color-brand-50: #1C2850;
-    --color-brand-100: #26356B;
-    --color-brand-200: #34478A;
-    --color-brand-400: #4F78E8;
-    --color-brand-600: #3A63E0;
-    --color-drop-soft: #1B2E4A;
+    --color-link: #7CC4F0;
+    --color-line: #20395A;
+    --color-brand-50: #12304D;
+    --color-brand-100: #1A4268;
+    --color-brand-200: #245885;
+    --color-brand-400: #3EA3F0;
+    --color-brand-600: #2F8BDC;
+    --color-drop-soft: #17304C;
+    --sky-gradient: none;
+    --shadow-cloud: none;
     --color-warn: #FBBF24;
     --color-again-ink: #FDA4AF;
     --color-hard-ink: #FCD34D;
     --color-good-ink: #6EE7B7;
     --color-mastered: #4ADE80;
-    --color-easy-ink: #A5C0FF;
+    --color-easy-ink: #9DD2F8;
   }
 :root[data-theme='light'] {
   color-scheme: light;

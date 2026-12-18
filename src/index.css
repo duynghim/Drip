@@ -5,6 +5,8 @@
 @layer base {
   body {
     background-color: var(--color-surface);
+    background-image: var(--sky-gradient);
+    background-attachment: fixed;
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
