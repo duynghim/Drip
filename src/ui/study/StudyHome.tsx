@@ -159,7 +159,7 @@ function DeckTile({
   return (
     <Link
       to={`/study/${deck.id}`}
-      className={`flex min-h-24 items-center gap-4 rounded-sheet bg-linear-to-br ${color.tile} to-card/95 to-60% p-4 shadow-[var(--shadow-cloud)] ring-1 ring-line transition active:scale-[0.97] motion-reduce:transition-none`}
+      className={`flex min-h-24 items-center gap-4 rounded-sheet bg-card/95 p-4 shadow-[var(--shadow-cloud)] ring-1 ring-line transition active:scale-[0.97] motion-reduce:transition-none`}
     >
       <DeckBadge color={deck.color} icon={deck.icon} />
       <div className="min-w-0 flex-1">
