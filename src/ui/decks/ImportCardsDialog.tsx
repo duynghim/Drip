@@ -293,7 +293,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
         </>
       )}
 
-      <div className="sticky bottom-0 -mx-6 flex justify-end gap-2 border-t border-line bg-card px-6 pt-3">
+      <div className="sticky -mx-6 flex justify-end gap-2 border-t-2 border-line bg-card px-6 pt-3 bottom-[calc(-1*max(1.5rem,env(safe-area-inset-bottom)))] -mb-[max(1.5rem,env(safe-area-inset-bottom))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <button className={btn.ghost} onClick={onDone}>
           Cancel
         </button>
