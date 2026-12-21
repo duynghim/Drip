@@ -1,4 +1,7 @@
 import { motion } from 'motion/react'
+import { lazy, Suspense } from 'react'
+
+const LottieMascot = lazy(() => import('./LottieMascot'))
 
 export type BuddyMood = 'happy' | 'busy' | 'sleepy' | 'oops' | 'cheer'
 
@@ -15,6 +18,18 @@ const MOUTH: Record<BuddyMood, string> = {
  * and MotionConfig(reducedMotion="user") turns them off for people who asked for less motion.
  */
 export function DripBuddy({ mood = 'busy', size = 88 }: { mood?: BuddyMood; size?: number }) {
+  // Lottie mascot for the upbeat moods; the hand-drawn SVG covers sad/sleepy faces and is the loading fallback
+  if (mood === 'happy' || mood === 'busy' || mood === 'cheer') {
+    return (
+      <Suspense fallback={<SvgBuddy mood={mood} size={size} />}>
+        <LottieMascot size={size} jump={mood === 'cheer'} />
+      </Suspense>
+    )
+  }
+  return <SvgBuddy mood={mood} size={size} />
+}
+
+function SvgBuddy({ mood, size }: { mood: BuddyMood; size: number }) {
   const closedEyes = mood === 'sleepy'
   const happyEyes = mood === 'cheer'
   return (
