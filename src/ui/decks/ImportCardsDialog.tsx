@@ -170,7 +170,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
   const previewRows = table && mapping ? rowsToDrafts(table.rows, mapping).slice(0, PREVIEW_ROWS) : []
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-1 flex-col space-y-5">
       {target.kind === 'new' && (
         <div>
           <label className={label} htmlFor="import-name">
@@ -293,7 +293,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
         </>
       )}
 
-      <div className="sticky -mx-6 flex justify-end gap-2 border-t-2 border-line bg-card px-6 pt-3 bottom-[calc(-1*max(1.5rem,env(safe-area-inset-bottom)))] -mb-[max(1.5rem,env(safe-area-inset-bottom))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="sticky mt-auto -mx-6 flex justify-end gap-2 border-t-2 border-line bg-card px-6 pt-3 bottom-[calc(-1*max(1.5rem,env(safe-area-inset-bottom)))] -mb-[max(1.5rem,env(safe-area-inset-bottom))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <button className={btn.ghost} onClick={onDone}>
           Cancel
         </button>
