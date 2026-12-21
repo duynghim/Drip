@@ -1,4 +1,4 @@
-import { Lottie } from 'lottie-react'
+import { LottieLight as Lottie } from 'lottie-react'
 import { motion } from 'motion/react'
 import cheer from '../../assets/mascot-cheer.json'
 import oops from '../../assets/mascot-oops.json'
