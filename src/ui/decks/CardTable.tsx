@@ -148,7 +148,7 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
                   setShown(PAGE)
                   setFilterOpen(false)
                 }}
-                className="flex min-h-14 w-full items-center justify-between rounded-2xl px-4 text-left text-base font-medium hover:bg-brand-50"
+                className="flex min-h-14 w-full items-center justify-between rounded-2xl px-4 text-left text-base font-bold hover:bg-brand-50"
               >
                 {o.label}
                 {status === o.value && <Check size={22} className="text-link" aria-hidden="true" />}
