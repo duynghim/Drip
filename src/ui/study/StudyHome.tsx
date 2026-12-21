@@ -59,9 +59,9 @@ export function StudyHome() {
         </Link>
       </header>
 
-      <section className="relative overflow-hidden rounded-sheet bg-card p-6 text-ink shadow-[var(--shadow-cloud)] ring-2 ring-line">
+      <section className="relative overflow-hidden rounded-sheet bg-card p-6 pr-32 text-ink min-h-40 shadow-[var(--shadow-cloud)] ring-2 ring-line">
         <Clouds />
-        <div className="absolute right-4 top-1/2 -translate-y-1/2">
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 pb-2">
           <DripBuddy mood={buddyMood} size={96} />
         </div>
         {totalRemaining === 0 && deckIds.length > 0 ? (

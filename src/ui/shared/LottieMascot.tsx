@@ -13,7 +13,7 @@ export default function LottieMascot({ size, kind }: { size: number; kind: 'idle
       className="shrink-0"
       style={{ width: size, height: size * 1.1, position: 'relative' }}
     >
-      <Lottie src={kind === 'cheer' ? cheer : kind === 'oops' ? oops : idle} loop style={{ position: 'absolute', width: box, height: box, left: (size - box) / 2, top: (size * 1.1 - box) / 2 }} />
+      <Lottie autoplay loop src={kind === 'cheer' ? cheer : kind === 'oops' ? oops : idle} style={{ position: 'absolute', width: box, height: box, left: (size - box) / 2, top: size * 0.55 - box * (kind === 'idle' ? 0.46 : 0.63) }} />
     </motion.div>
   )
 }
