@@ -73,7 +73,7 @@ export function DecksPage() {
 
       {folderList.length > 0 && (
         <section className="space-y-3">
-          <h2 className="px-1 text-sm font-medium text-ink-soft">Folders</h2>
+          <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">Folders</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {folderList.map((folder) => {
               const info = perFolder.get(folder.id) ?? { decks: 0, due: 0 }
@@ -84,7 +84,7 @@ export function DecksPage() {
                       <FolderIcon size={24} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-base font-semibold">{folder.name}</p>
+                      <p className="truncate text-base font-extrabold">{folder.name}</p>
                       <p className="mt-0.5 text-sm text-ink-soft">
                         {info.decks} {info.decks === 1 ? 'deck' : 'decks'}
                         {info.due > 0 && ` · ${info.due} due`}
@@ -101,7 +101,7 @@ export function DecksPage() {
 
       {unfiled.length > 0 && (
         <section className="space-y-3">
-          {folderList.length > 0 && <h2 className="px-1 text-sm font-medium text-ink-soft">Decks</h2>}
+          {folderList.length > 0 && <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">Decks</h2>}
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {unfiled.map((deck) => (
               <li key={deck.id}>
@@ -114,7 +114,7 @@ export function DecksPage() {
 
       {archived.length > 0 && (
         <section className="space-y-3">
-          <h2 className="px-1 text-sm font-medium text-ink-soft">Archived</h2>
+          <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">Archived</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {archived.map((deck) => (
               <li key={deck.id} className="opacity-70">
