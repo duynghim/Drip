@@ -140,17 +140,17 @@ function Settings({ deck }: { deck: Deck }) {
 
   return (
     <div className="mx-auto max-w-2xl pb-28 md:p-0">
-      <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card/90 px-2 backdrop-blur pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+      <header className="sticky top-0 z-10 flex items-center gap-1 border-b-2 border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
         <Link to={`/decks/${deck.id}`} className={ICON_BTN} aria-label="Back">
           <ArrowLeft size={26} aria-hidden="true" />
         </Link>
-        <h1 className="flex-1 pr-12 text-center text-lg font-semibold">Settings</h1>
+        <h1 className="flex-1 pr-12 text-center text-lg font-extrabold">Settings</h1>
       </header>
 
       <div className="space-y-4 px-4 pt-5 md:px-0">
         <div className="flex items-center gap-4 px-1">
           <DeckBadge color={deck.color} icon={deck.icon} size="lg" />
-          <p className="min-w-0 text-xl font-semibold break-words">{deck.name}</p>
+          <p className="min-w-0 text-xl font-extrabold break-words">{deck.name}</p>
         </div>
 
         {error && (
@@ -213,7 +213,7 @@ function Settings({ deck }: { deck: Deck }) {
 }
 
 function Group({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-line overflow-hidden rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] px-2 ring-2 ring-line">{children}</ul>
+  return <ul className="divide-y divide-line overflow-hidden rounded-sheet bg-card shadow-[var(--shadow-cloud)] px-2 ring-2 ring-line">{children}</ul>
 }
 
 function Row({
@@ -237,7 +237,7 @@ function Row({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className={`flex min-h-16 w-full items-center gap-4 px-3 text-left text-base disabled:opacity-40 ${danger ? 'text-again' : ''}`}
+        className={`flex min-h-16 w-full items-center gap-4 px-3 text-left text-base font-bold transition active:translate-y-0.5 disabled:opacity-40 ${danger ? 'text-again' : ''}`}
       >
         <Icon size={24} aria-hidden="true" className="shrink-0" />
         <span className="min-w-0 flex-1 truncate">{text}</span>

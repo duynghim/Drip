@@ -113,13 +113,13 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
             />
           </div>
-          <button type="button" onClick={closeSearch} className="h-12 shrink-0 rounded-full px-3 text-base font-medium text-link hover:bg-brand-50">
+          <button type="button" onClick={closeSearch} className="h-12 shrink-0 rounded-2xl px-3 text-sm font-extrabold uppercase tracking-wide text-link hover:bg-brand-50">
             Cancel
           </button>
         </header>
       ) : (
         /* App bar: back on the left, search / export / more on the right */
-        <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card/90 px-2 backdrop-blur pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+        <header className="sticky top-0 z-10 flex items-center gap-1 border-b-2 border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
           <Link to="/decks" className={ICON_BTN} aria-label="Back">
             <ArrowLeft size={26} aria-hidden="true" />
           </Link>
@@ -137,7 +137,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
       )}
 
       <div className={`space-y-6 px-4 md:px-0 ${searchOpen ? 'pt-2' : 'pt-5'}`}>
-        {!searchOpen && <h1 className="text-3xl leading-tight font-bold break-words">{deck.name}</h1>}
+        {!searchOpen && <h1 className="text-3xl leading-tight font-extrabold break-words">{deck.name}</h1>}
 
         {error && (
           <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">

@@ -13,7 +13,7 @@ import type { StatusCounts } from './DeckSummary'
 // Rendering thousands of rows at once is slow; show a page and grow on demand
 const PAGE = 100
 
-const CHIP = 'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-medium'
+const CHIP = 'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-3 font-extrabold'
 
 interface Props {
   cards: Card[]
@@ -53,10 +53,10 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
     <section className="space-y-4">
       {!searchOpen && (
         <>
-          <h2 className="px-1 text-xl font-semibold">Cards in deck ({total})</h2>
+          <h2 className="px-1 text-xl font-extrabold">Cards in deck ({total})</h2>
 
           <div className="space-y-3 px-1">
-            <div className="flex h-2.5 overflow-hidden rounded-full bg-ink/8" role="img" aria-label={`${counts.mastered} mastered, ${counts.learning} learning, ${counts.notStudied} not studied`}>
+            <div className="flex h-4 overflow-hidden rounded-full bg-line" role="img" aria-label={`${counts.mastered} mastered, ${counts.learning} learning, ${counts.notStudied} not studied`}>
               {total > 0 && (
                 <>
                   <div className="bg-mastered" style={{ width: `${(counts.mastered / total) * 100}%` }} />
@@ -72,11 +72,11 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
           </div>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setOldestFirst((v) => !v)} className="flex h-11 items-center gap-2 rounded-full pr-4 pl-2 text-sm font-medium text-ink-soft hover:bg-brand-50">
+            <button type="button" onClick={() => setOldestFirst((v) => !v)} className="flex h-11 items-center gap-2 rounded-2xl pr-4 pl-2 text-xs font-extrabold uppercase tracking-wide text-ink-soft hover:bg-brand-50">
               <ArrowDownUp size={20} aria-hidden="true" />
               <span className="rounded-full bg-ink/5 px-3 py-1.5 text-ink">{oldestFirst ? 'Oldest' : 'Newest'}</span>
             </button>
-            <button type="button" onClick={() => setFilterOpen(true)} className="ml-auto flex h-11 items-center gap-2 rounded-full pr-2 pl-4 text-sm font-medium hover:bg-brand-50">
+            <button type="button" onClick={() => setFilterOpen(true)} className="ml-auto flex h-11 items-center gap-2 rounded-2xl pr-2 pl-4 text-xs font-extrabold uppercase tracking-wide hover:bg-brand-50">
               <span className={`rounded-full px-3 py-1.5 ${status === 'all' ? 'bg-ink/5 text-ink' : 'bg-brand-100 text-link'}`}>{status === 'all' ? 'Filters' : filterLabel}</span>
               <ListFilter size={20} className="text-ink-soft" aria-hidden="true" />
             </button>
@@ -96,7 +96,7 @@ export function CardTable({ cards, decks, counts, searchOpen, query, initialStat
             const editing = editingId === card.id
             const toggle = () => setEditingId(editing ? null : card.id)
             return (
-              <li key={card.id} className="rounded-3xl bg-card/95 shadow-[var(--shadow-cloud)] ring-2 ring-line">
+              <li key={card.id} className="rounded-3xl bg-card shadow-[var(--shadow-cloud)] ring-2 ring-line transition-transform has-[button[aria-expanded=true]]:scale-[1.01]">
                 <div className="flex items-start gap-1 py-2 pr-1 pl-5">
                   <button type="button" aria-expanded={editing} onClick={toggle} className="min-w-0 flex-1 py-3 text-left">
                     <span className="line-clamp-3 font-card text-base">{plainPreview(card.front)}</span>
