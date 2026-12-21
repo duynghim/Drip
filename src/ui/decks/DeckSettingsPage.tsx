@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   ChevronRight,
   Copy,
-  Download,
+  Upload,
   FolderInput,
   Hash,
   Palette,
@@ -170,7 +170,7 @@ function Settings({ deck }: { deck: Deck }) {
 
         <Group>
           <Row icon={Import} label="Import cards" onClick={() => setDialog('import')} />
-          <Row icon={isNative ? Share2 : Download} label="Export deck" disabled={busy !== null} onClick={() => void exportDeck()} />
+          <Row icon={isNative ? Share2 : Upload} label="Export deck" disabled={busy !== null} onClick={() => void exportDeck()} />
           <Row icon={Copy} label="Duplicate deck" disabled={busy !== null} onClick={() => void duplicate()} />
         </Group>
 
