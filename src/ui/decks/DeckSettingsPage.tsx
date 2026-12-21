@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Share2,
   Trash2,
-  Upload,
+  Import,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
@@ -169,7 +169,7 @@ function Settings({ deck }: { deck: Deck }) {
         </Group>
 
         <Group>
-          <Row icon={Upload} label="Import cards" onClick={() => setDialog('import')} />
+          <Row icon={Import} label="Import cards" onClick={() => setDialog('import')} />
           <Row icon={isNative ? Share2 : Download} label="Export deck" disabled={busy !== null} onClick={() => void exportDeck()} />
           <Row icon={Copy} label="Duplicate deck" disabled={busy !== null} onClick={() => void duplicate()} />
         </Group>
