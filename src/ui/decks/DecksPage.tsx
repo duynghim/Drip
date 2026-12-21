@@ -1,9 +1,10 @@
-import { ChevronRight, Folder as FolderIcon, FolderPlus, Import, Plus } from 'lucide-react'
+import { ChevronRight, Folder as FolderIcon, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useDecks, useFolders } from '../data/hooks'
 import { btn } from '../shared/classes'
 import { EmptyState, ErrorState, ListSkeleton } from '../shared/states'
+import { CreateMenu } from './CreateMenu'
 import { DeckFormDialog } from './DeckFormDialog'
 import { DeckRow } from './DeckRow'
 import { FolderFormDialog } from './FolderFormDialog'
@@ -15,7 +16,7 @@ export function DecksPage() {
   const folders = useFolders()
   const dueByDeck = useDueByDeck()
   const navigate = useNavigate()
-  const [dialog, setDialog] = useState<'deck' | 'folder' | 'import' | null>(null)
+  const [dialog, setDialog] = useState<'menu' | 'deck' | 'folder' | 'import' | null>(null)
 
   const folderList = useMemo(() => (folders.status === 'ready' ? folders.data : []), [folders])
   const allDecks = useMemo(() => (decks.status === 'ready' ? decks.data : []), [decks])
@@ -46,24 +47,7 @@ export function DecksPage() {
     <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-3xl font-extrabold">Decks</h1>
-        <button
-          type="button"
-          className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"
-          aria-label="Import deck"
-          title="Import deck"
-          onClick={() => setDialog('import')}
-        >
-          <Import size={24} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"
-          aria-label="New folder" title="New folder"
-          onClick={() => setDialog('folder')}
-        >
-          <FolderPlus size={24} aria-hidden="true" />
-        </button>
-        <button className={btn.primary} onClick={() => setDialog('deck')}>
+        <button className={btn.primary} onClick={() => setDialog('menu')} aria-haspopup="dialog">
           <Plus size={20} aria-hidden="true" /> New
         </button>
       </header>
@@ -126,6 +110,7 @@ export function DecksPage() {
         </section>
       )}
 
+      <CreateMenu open={dialog === 'menu'} onClose={() => setDialog((d) => (d === 'menu' ? null : d))} onPick={(choice) => setDialog(choice)} />
       <DeckFormDialog
         open={dialog === 'deck'}
         onClose={() => setDialog(null)}
