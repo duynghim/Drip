@@ -11,7 +11,7 @@ export function MobileShell() {
         <ul className="mx-auto grid max-w-xl gap-1 p-2" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
           {NAV.map((item) => (
             <li key={item.to}>
-              <NavLink to={item.to} end={item.end} className="relative isolate flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold uppercase tracking-wide">
+              <NavLink to={item.to} end={item.end} className="relative isolate flex h-14 flex-col outline-none focus-visible:ring-2 focus-visible:ring-brand-400 items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold uppercase tracking-wide">
                 {({ isActive }) => (
                   <>
                     {isActive && (

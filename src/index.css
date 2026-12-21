@@ -3,8 +3,6 @@
 @import "./styles/card-markdown.css";
 
 @layer base {
-  /* Reserve the scrollbar's width so fixed bars never reflow when a page grows past the viewport */
-  html { scrollbar-gutter: stable; }
   body {
     background-color: var(--color-surface);
     background-image: var(--sky-gradient);
