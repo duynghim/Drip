@@ -69,6 +69,19 @@ describe('parseWithSeparator', () => {
   })
 })
 
+describe('parseWithSeparator auto', () => {
+  it('picks dash lines when commas and quotes make the CSV reading ragged', () => {
+    const text = 'Article: "She is ___ honest person." - an. Silent h, so "an".\nCompare: "good, better, best" - irregular, no -er.'
+    const t = parseWithSeparator(text, 'auto')
+    expect(t.delimiter).toBe(' - ')
+    expect(t.rows[0]).toEqual(['Article: "She is ___ honest person."', 'an. Silent h, so "an".'])
+  })
+  it('keeps a clean CSV even when its text contains " - "', () => {
+    const t = parseWithSeparator('a - b,c\nd - e,f', 'auto')
+    expect(t.rows).toEqual([['a - b', 'c'], ['d - e', 'f']])
+  })
+})
+
 describe('deckNameFromFile', () => {
   it('drops the extension and underscores', () => {
     expect(deckNameFromFile('vocab_unit_1.csv')).toBe('vocab unit 1')
