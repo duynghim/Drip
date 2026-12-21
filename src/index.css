@@ -3,6 +3,8 @@
 @import "./styles/card-markdown.css";
 
 @layer base {
+  /* Always draw the scrollbar track: pages that grow past the viewport no longer change the width fixed bars lay out against */
+  html { overflow-y: scroll; }
   body {
     background-color: var(--color-surface);
     background-image: var(--sky-gradient);
