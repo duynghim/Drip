@@ -23,7 +23,7 @@ export function DesktopShell() {
                   <motion.span
                     layoutId="side-pill"
                     className="absolute inset-0 -z-10 rounded-2xl border-2 border-brand-300 bg-brand-100/70"
-                    transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
+                    transition={{ type: 'spring', bounce: 0.15, duration: 0.3 }}
                   />
                 )}
                 <item.icon className={isActive ? 'text-link' : 'text-ink-soft'} size={20} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />

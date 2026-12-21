@@ -7,7 +7,7 @@ export function MobileShell() {
     <div className="min-h-dvh max-w-full overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
       <Outlet />
       {/* Flat bottom bar with a thick top edge; the active tab is an outlined, tinted tile whose icon pops */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-card pb-[env(safe-area-inset-bottom)]">
+      <motion.nav layoutRoot className="fixed inset-x-0 bottom-0 z-30 transform-gpu border-t-2 border-line bg-card pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto grid max-w-xl gap-1 p-2" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
           {NAV.map((item) => (
             <li key={item.to}>
@@ -18,7 +18,7 @@ export function MobileShell() {
                       <motion.span
                         layoutId="tab-pill"
                         className="absolute inset-0 -z-10 rounded-2xl border-2 border-brand-300 bg-brand-100/70"
-                        transition={{ type: 'spring', bounce: 0.35, duration: 0.5 }}
+                        transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
                       />
                     )}
                     <motion.span animate={isActive ? { scale: [1, 1.35, 1], rotate: [0, -10, 0] } : { scale: 1 }} transition={{ duration: 0.4 }}>
@@ -31,7 +31,7 @@ export function MobileShell() {
             </li>
           ))}
         </ul>
-      </nav>
+      </motion.nav>
     </div>
   )
 }
