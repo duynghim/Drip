@@ -19,10 +19,10 @@ const MOUTH: Record<BuddyMood, string> = {
  */
 export function DripBuddy({ mood = 'busy', size = 88 }: { mood?: BuddyMood; size?: number }) {
   // Lottie mascot for the upbeat moods; the hand-drawn SVG covers sad/sleepy faces and is the loading fallback
-  if (mood === 'happy' || mood === 'busy' || mood === 'cheer') {
+  if (mood !== 'sleepy') {
     return (
       <Suspense fallback={<SvgBuddy mood={mood} size={size} />}>
-        <LottieMascot size={size} cheer={mood === 'cheer'} />
+        <LottieMascot size={size} kind={mood === 'cheer' ? 'cheer' : mood === 'oops' ? 'oops' : 'idle'} />
       </Suspense>
     )
   }

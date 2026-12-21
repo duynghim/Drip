@@ -20,7 +20,7 @@ export function AccountCard() {
       <button
         type="button"
         onClick={() => void disablePush(user.uid).then(signOut)}
-        className="inline-flex min-h-12 items-center rounded-btn px-3 text-sm font-medium text-again hover:bg-again/10"
+        className="inline-flex min-h-12 items-center rounded-2xl px-3 text-sm font-extrabold uppercase tracking-wide text-again hover:bg-again/10"
       >
         Sign out
       </button>

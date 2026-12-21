@@ -23,7 +23,7 @@ export function ErrorState({ message }: { message: string }) {
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-card/95 shadow-[var(--shadow-cloud)] p-8 text-center">
       <DripBuddy mood="oops" size={72} />
       <p className="text-ink-soft">{message}</p>
-      <button type="button" onClick={() => location.reload()} className="min-h-12 rounded-btn bg-brand-50 px-5 font-medium text-link">
+      <button type="button" onClick={() => location.reload()} className="btn-3d btn-3d-secondary min-h-12 rounded-2xl px-5 text-sm">
         Reload
       </button>
     </div>

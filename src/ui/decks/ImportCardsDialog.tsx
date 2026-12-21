@@ -230,7 +230,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
               role="radio"
               aria-checked={separator === s.id}
               onClick={() => load(text, s.id)}
-              className={`min-h-10 rounded-full px-4 text-sm font-medium ${separator === s.id ? 'bg-brand-700 text-white' : 'bg-brand-50 text-link hover:bg-brand-100'}`}
+              className={`min-h-10 rounded-xl px-4 text-sm font-extrabold ${separator === s.id ? 'bg-brand-700 text-white shadow-[0_3px_0_var(--color-brand-800)]' : 'bg-brand-50 text-link hover:bg-brand-100'}`}
             >
               {s.name}
             </button>

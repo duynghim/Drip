@@ -27,7 +27,7 @@ export function Toaster() {
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            className="pointer-events-auto max-w-md rounded-btn bg-brand-950 px-4 py-3 text-sm font-medium text-white shadow-lg"
+            className="pointer-events-auto max-w-md rounded-2xl bg-brand-950 px-4 py-3 text-sm font-bold text-white shadow-[0_4px_0_#06182B]"
           >
             {message.text}
           </motion.p>

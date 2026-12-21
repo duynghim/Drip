@@ -9,7 +9,9 @@
     background-attachment: fixed;
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    font-weight: 600;
   }
+  h1, h2, h3 { font-weight: 800; }
 }
 
 /* Chunky 3D buttons: a solid "edge" shadow under the face; pressing sinks the face into it. */

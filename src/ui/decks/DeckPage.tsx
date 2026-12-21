@@ -166,7 +166,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="fixed right-5 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-full bg-coral text-white shadow-[0_10px_24px_rgb(255_90_102/0.35)] transition-transform active:scale-90 motion-reduce:transition-none"
+            className="fixed right-5 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-20 btn-3d flex size-14 items-center justify-center rounded-2xl [--face:var(--color-coral)] [--edge:#C23030]"
             aria-label="Add card"
           >
             <Plus size={28} aria-hidden="true" />

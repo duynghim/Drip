@@ -43,7 +43,7 @@ export function DeckSummary({ deck, counts }: { deck: Deck; counts: StatusCounts
       ) : (
         <Link
           to={`/study/${deck.id}`}
-          className="mt-7 flex min-h-16 w-full items-center justify-center rounded-full bg-brand-700 text-lg font-semibold text-white shadow-[0_10px_24px_rgb(37_120_200/0.3)] transition-transform active:scale-[0.97] active:bg-brand-800 motion-reduce:transition-none"
+          className="btn-3d btn-3d-primary mt-7 flex min-h-16 w-full items-center justify-center rounded-2xl text-base"
         >
           Study cards
         </Link>
