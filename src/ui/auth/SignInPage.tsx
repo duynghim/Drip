@@ -25,14 +25,14 @@ export function SignInPage() {
         <div className="flex justify-center">
           <DripMark size={96} />
         </div>
-        <h1 className="mt-5 text-4xl font-bold text-link">Drip</h1>
+        <h1 className="mt-5 text-4xl font-extrabold text-link">Drip</h1>
         <p className="mt-2 text-ink-soft">A little every day.</p>
       </div>
       <button
         type="button"
         onClick={handleSignIn}
         disabled={busy}
-        className="min-h-14 w-full max-w-xs rounded-btn bg-brand-700 px-5 font-semibold text-white shadow-lg shadow-brand-700/25 transition active:bg-brand-800 disabled:opacity-60"
+        className="btn-3d btn-3d-primary min-h-14 w-full max-w-xs rounded-2xl px-5 text-sm"
       >
         {busy ? 'Opening Google…' : 'Sign in with Google'}
       </button>

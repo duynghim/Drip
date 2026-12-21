@@ -50,7 +50,21 @@ function parseDashLines(text: string): CsvTable {
 
 export function parseWithSeparator(text: string, separator: Separator): CsvTable {
   if (separator === 'dash') return parseDashLines(text)
-  return parseCsv(text, separator === 'auto' ? '' : DELIMITERS[separator])
+  if (separator === 'auto') return parseAuto(text)
+  return parseCsv(text, DELIMITERS[separator])
+}
+
+/**
+ * Auto: CSV/TSV detection first; "front - back" lines win when every line has a " - " and the CSV reading
+ * is not clean (parse errors, or rows with different column counts, e.g. commas inside the text).
+ */
+function parseAuto(text: string): CsvTable {
+  const csv = parseCsv(text)
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.trim())
+  if (lines.length === 0 || !lines.every((line) => line.includes(' - '))) return csv
+  const widths = new Set(csv.rows.map((row) => row.length))
+  const cleanCsv = csv.errors.length === 0 && widths.size === 1 && columnCount(csv.rows) >= 2
+  return cleanCsv ? csv : parseDashLines(text)
 }
 
 /** File name without its extension, as a default deck name. */

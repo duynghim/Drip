@@ -11,7 +11,7 @@ export function ReminderSection() {
   const settings = useReminderSettings()
 
   return (
-    <section className="space-y-4 rounded-sheet bg-card p-5 ring-1 ring-line">
+    <section className="space-y-4 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-2 ring-line">
       <h2 className="text-lg font-semibold">Reminders</h2>
       {settings.status === 'loading' && <p className="text-ink-soft">Loading…</p>}
       {settings.status === 'error' && <p className="text-again">Could not load settings.</p>}

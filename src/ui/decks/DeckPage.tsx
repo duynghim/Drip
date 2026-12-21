@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, MoreVertical, Plus, Search, Share2 } from 'lucide-react'
+import { ArrowLeft, MoreVertical, Plus, Search, Share2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
@@ -101,7 +101,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
     <div className="mx-auto max-w-7xl pb-28 md:p-0">
       {searchOpen ? (
         <header className="sticky top-0 z-10 flex items-center gap-2 bg-surface px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 md:static">
-          <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand-500">
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-2 ring-line focus-within:ring-2 focus-within:ring-brand-500">
             <Search size={22} className="shrink-0 text-ink-soft" aria-hidden="true" />
             <input
               type="search"
@@ -113,13 +113,13 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
             />
           </div>
-          <button type="button" onClick={closeSearch} className="h-12 shrink-0 rounded-full px-3 text-base font-medium text-link hover:bg-brand-50">
+          <button type="button" onClick={closeSearch} className="h-12 shrink-0 rounded-2xl px-3 text-sm font-extrabold uppercase tracking-wide text-link hover:bg-brand-50">
             Cancel
           </button>
         </header>
       ) : (
         /* App bar: back on the left, search / export / more on the right */
-        <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
+        <header className="sticky top-0 z-10 flex items-center gap-1 border-b-2 border-line bg-card px-2 pt-[env(safe-area-inset-top)] md:static md:rounded-2xl md:border-0">
           <Link to="/decks" className={ICON_BTN} aria-label="Back">
             <ArrowLeft size={26} aria-hidden="true" />
           </Link>
@@ -128,7 +128,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
             <Search size={24} aria-hidden="true" />
           </button>
           <button type="button" className={ICON_BTN} aria-label={isNative ? 'Share CSV' : 'Export CSV'} disabled={busy} onClick={() => void exportCsv()}>
-            {isNative ? <Share2 size={24} aria-hidden="true" /> : <Download size={24} aria-hidden="true" />}
+            {isNative ? <Share2 size={24} aria-hidden="true" /> : <Upload size={24} aria-hidden="true" />}
           </button>
           <Link to={`/decks/${deck.id}/settings`} className={ICON_BTN} aria-label="Deck settings">
             <MoreVertical size={24} aria-hidden="true" />
@@ -137,7 +137,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
       )}
 
       <div className={`space-y-6 px-4 md:px-0 ${searchOpen ? 'pt-2' : 'pt-5'}`}>
-        {!searchOpen && <h1 className="text-3xl leading-tight font-bold break-words">{deck.name}</h1>}
+        {!searchOpen && <h1 className="text-3xl leading-tight font-extrabold break-words">{deck.name}</h1>}
 
         {error && (
           <p role="alert" className="rounded-2xl bg-again/10 px-4 py-3 text-again">
@@ -166,7 +166,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-lg shadow-brand-700/30 active:bg-brand-800"
+            className="fixed right-5 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-20 btn-3d flex size-14 items-center justify-center rounded-2xl [--face:var(--color-coral)] [--edge:#C23030]"
             aria-label="Add card"
           >
             <Plus size={28} aria-hidden="true" />

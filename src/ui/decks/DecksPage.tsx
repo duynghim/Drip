@@ -1,9 +1,10 @@
-import { ChevronRight, Folder as FolderIcon, FolderPlus, Plus, Upload } from 'lucide-react'
+import { ChevronRight, Folder as FolderIcon, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useDecks, useFolders } from '../data/hooks'
 import { btn } from '../shared/classes'
 import { EmptyState, ErrorState, ListSkeleton } from '../shared/states'
+import { CreateMenu } from './CreateMenu'
 import { DeckFormDialog } from './DeckFormDialog'
 import { DeckRow } from './DeckRow'
 import { FolderFormDialog } from './FolderFormDialog'
@@ -15,7 +16,7 @@ export function DecksPage() {
   const folders = useFolders()
   const dueByDeck = useDueByDeck()
   const navigate = useNavigate()
-  const [dialog, setDialog] = useState<'deck' | 'folder' | 'import' | null>(null)
+  const [dialog, setDialog] = useState<'menu' | 'deck' | 'folder' | 'import' | null>(null)
 
   const folderList = useMemo(() => (folders.status === 'ready' ? folders.data : []), [folders])
   const allDecks = useMemo(() => (decks.status === 'ready' ? decks.data : []), [decks])
@@ -45,24 +46,8 @@ export function DecksPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
       <header className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-3xl font-bold">Decks</h1>
-        <button
-          type="button"
-          className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"
-          aria-label="Import deck"
-          onClick={() => setDialog('import')}
-        >
-          <Upload size={24} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"
-          aria-label="New folder"
-          onClick={() => setDialog('folder')}
-        >
-          <FolderPlus size={24} aria-hidden="true" />
-        </button>
-        <button className={btn.primary} onClick={() => setDialog('deck')}>
+        <h1 className="mr-auto text-3xl font-extrabold">Decks</h1>
+        <button className={btn.primary} onClick={() => setDialog('menu')} aria-haspopup="dialog">
           <Plus size={20} aria-hidden="true" /> New
         </button>
       </header>
@@ -73,7 +58,7 @@ export function DecksPage() {
 
       {folderList.length > 0 && (
         <section className="space-y-3">
-          <h2 className="px-1 text-sm font-medium text-ink-soft">Folders</h2>
+          <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">Folders</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {folderList.map((folder) => {
               const info = perFolder.get(folder.id) ?? { decks: 0, due: 0 }
@@ -84,7 +69,7 @@ export function DecksPage() {
                       <FolderIcon size={24} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-base font-semibold">{folder.name}</p>
+                      <p className="truncate text-base font-extrabold">{folder.name}</p>
                       <p className="mt-0.5 text-sm text-ink-soft">
                         {info.decks} {info.decks === 1 ? 'deck' : 'decks'}
                         {info.due > 0 && ` · ${info.due} due`}
@@ -101,7 +86,7 @@ export function DecksPage() {
 
       {unfiled.length > 0 && (
         <section className="space-y-3">
-          {folderList.length > 0 && <h2 className="px-1 text-sm font-medium text-ink-soft">Decks</h2>}
+          {folderList.length > 0 && <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">Decks</h2>}
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {unfiled.map((deck) => (
               <li key={deck.id}>
@@ -114,7 +99,7 @@ export function DecksPage() {
 
       {archived.length > 0 && (
         <section className="space-y-3">
-          <h2 className="px-1 text-sm font-medium text-ink-soft">Archived</h2>
+          <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">Archived</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {archived.map((deck) => (
               <li key={deck.id} className="opacity-70">
@@ -125,6 +110,7 @@ export function DecksPage() {
         </section>
       )}
 
+      <CreateMenu open={dialog === 'menu'} onClose={() => setDialog((d) => (d === 'menu' ? null : d))} onPick={(choice) => setDialog(choice)} />
       <DeckFormDialog
         open={dialog === 'deck'}
         onClose={() => setDialog(null)}

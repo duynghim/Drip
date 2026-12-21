@@ -1,5 +1,6 @@
 /* Card content rendered by CardMarkdown. Small, hand-written instead of @tailwindcss/typography. */
 .card-md {
+  font-family: var(--font-card);
   overflow-wrap: anywhere;
   line-height: 1.6;
 }

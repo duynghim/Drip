@@ -211,7 +211,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
         </div>
         <textarea
           id="import-text"
-          className={`${input} h-32 font-mono text-sm`}
+          className={`${input} h-32 font-card text-base`}
           placeholder={'front, back\nfront, back'}
           value={text}
           onChange={(e) => {
@@ -230,7 +230,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
               role="radio"
               aria-checked={separator === s.id}
               onClick={() => load(text, s.id)}
-              className={`min-h-10 rounded-full px-4 text-sm font-medium ${separator === s.id ? 'bg-brand-700 text-white' : 'bg-brand-50 text-link hover:bg-brand-100'}`}
+              className={`min-h-10 rounded-xl px-4 text-sm font-extrabold ${separator === s.id ? 'bg-brand-700 text-white shadow-[0_3px_0_var(--color-brand-800)]' : 'bg-brand-50 text-link hover:bg-brand-100'}`}
             >
               {s.name}
             </button>
@@ -293,7 +293,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
         </>
       )}
 
-      <div className="sticky bottom-0 -mx-6 flex justify-end gap-2 border-t border-line bg-card px-6 pt-3">
+      <div className="sticky -mx-6 flex justify-end gap-2 border-t-2 border-line bg-card px-6 pt-3 bottom-[calc(-1*max(1.5rem,env(safe-area-inset-bottom)))] -mb-[max(1.5rem,env(safe-area-inset-bottom))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <button className={btn.ghost} onClick={onDone}>
           Cancel
         </button>

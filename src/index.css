@@ -3,9 +3,79 @@
 @import "./styles/card-markdown.css";
 
 @layer base {
+  /* Always draw the scrollbar track: pages that grow past the viewport no longer change the width fixed bars lay out against */
+  html { overflow-y: scroll; }
   body {
     background-color: var(--color-surface);
+    background-image: var(--sky-gradient);
+    background-attachment: fixed;
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    font-weight: 600;
   }
+  h1, h2, h3 { font-weight: 800; }
+}
+
+/* Chunky 3D buttons: a solid "edge" shadow under the face; pressing sinks the face into it. */
+@layer components {
+  .btn-3d {
+    background-color: var(--face);
+    color: var(--face-ink, #fff);
+    box-shadow: 0 5px 0 var(--edge);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .btn-3d:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-3d:active:not(:disabled),
+  .btn-3d[data-pressed='true'] {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 var(--edge);
+  }
+  .btn-3d:disabled { opacity: 0.5; box-shadow: 0 5px 0 var(--edge); }
+  .btn-3d-primary { --face: var(--color-brand-700); --edge: var(--color-brand-800); }
+  .btn-3d-secondary { --face: var(--color-card); --edge: var(--color-line); --face-ink: var(--color-link); outline: 2px solid var(--color-line); outline-offset: -2px; }
+  .btn-3d-good { --face: var(--color-good); --edge: #086B3F; }
+  .btn-3d-again { --face: var(--color-again); --edge: #A82024; }
+  .btn-3d-hard { --face: #C26A0A; --edge: #8A4A06; }
+  .btn-3d-easy { --face: var(--color-brand-700); --edge: var(--color-brand-800); }
+  .btn-3d-danger { --face: var(--color-again); --edge: #A82024; }
+}
+
+/* Glossy progress: fill gets a light stripe along the top, like a tube of liquid. */
+.glossy::after {
+  content: '';
+  position: absolute;
+  left: 8px; right: 8px; top: 3px; height: 28%;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.4);
+}
+
+@keyframes drip-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-12px) rotate(-1.5deg); }
+  30% { transform: translateX(10px) rotate(1deg); }
+  45% { transform: translateX(-8px); }
+  60% { transform: translateX(6px); }
+  80% { transform: translateX(-3px); }
+}
+
+@keyframes dialog-in {
+  from { transform: translateY(40px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, dialog { animation: none !important; }
 }

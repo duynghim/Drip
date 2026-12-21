@@ -1,10 +1,11 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, CircleCheck, Flame, Trophy, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, CircleCheck, Trophy, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { answersByDay, computeStreak, longestStreak, type DailyEntry } from '../../domain/streak'
 import { useDailyRange } from '../data/hooks'
 import { useStudyDay } from '../data/useStudyDay'
 import { ErrorState, ListSkeleton } from '../shared/states'
+import { Flame as FlameArt } from '../shared/Flame'
 
 const EMPTY: DailyEntry[] = []
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -40,7 +41,7 @@ export function ActivityPage() {
         <Link to="/" className={ICON_BTN} aria-label="Back">
           <ArrowLeft size={26} aria-hidden="true" />
         </Link>
-        <h1 className="flex-1 pr-12 text-center text-lg font-semibold">Activity</h1>
+        <h1 className="flex-1 pr-12 text-center text-lg font-extrabold">Activity</h1>
       </header>
 
       <div className="space-y-4 px-4 pt-4 md:px-0">
@@ -49,10 +50,10 @@ export function ActivityPage() {
         {range.status === 'ready' && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Tile icon={Flame} tone="text-orange-500" value={streak} label="Day streak" />
-              <Tile icon={Trophy} tone="text-rose-500" value={longest} label="Longest streak" />
-              <div className="col-span-2 flex min-h-16 items-center justify-center gap-2 rounded-sheet bg-card px-4 ring-1 ring-line">
-                <CircleCheck size={24} className="text-orange-600" aria-hidden="true" />
+              <Tile art={<FlameArt size={34} lit={streak > 0} />} value={streak} label="Day streak" />
+              <Tile icon={Trophy} tone="text-[#E0A100]" value={longest} label="Longest streak" />
+              <div className="col-span-2 flex min-h-16 items-center justify-center gap-2 rounded-sheet bg-card shadow-[var(--shadow-cloud)] px-4 ring-2 ring-line">
+                <CircleCheck size={24} className="text-coral" aria-hidden="true" />
                 <span className="text-xl font-semibold">{byDay.size}</span>
                 <span className="text-ink-soft">{byDay.size === 1 ? 'Active day' : 'Active days'}</span>
               </div>
@@ -66,14 +67,14 @@ export function ActivityPage() {
   )
 }
 
-function Tile({ icon: Icon, tone, value, label }: { icon: LucideIcon; tone: string; value: number; label: string }) {
+function Tile({ icon: Icon, tone, art, value, label }: { icon?: LucideIcon; tone?: string; art?: React.ReactNode; value: number; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-sheet bg-card px-3 py-5 ring-1 ring-line">
-      <p className="flex items-center gap-2 text-4xl font-bold">
-        <Icon size={30} className={tone} aria-hidden="true" />
+    <div className="flex flex-col items-center gap-1 rounded-sheet bg-card shadow-[var(--shadow-cloud)] px-3 py-5 ring-2 ring-line">
+      <p className="flex items-center gap-2 text-4xl font-extrabold">
+        {art ?? (Icon && <Icon size={30} className={tone} aria-hidden="true" />)}
         {value}
       </p>
-      <p className="text-ink-soft">{label}</p>
+      <p className="text-xs font-extrabold uppercase tracking-wide text-ink-soft">{label}</p>
     </div>
   )
 }
@@ -105,7 +106,7 @@ function Calendar({
   const cells: (number | null)[] = [...Array<null>(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)]
 
   return (
-    <section className="rounded-sheet bg-card p-4 ring-1 ring-line">
+    <section className="rounded-sheet bg-card shadow-[var(--shadow-cloud)] p-4 ring-2 ring-line">
       <div className="mb-3 flex items-center">
         <button type="button" className={ICON_BTN} aria-label="Previous month" disabled={!canPrev} onClick={() => onMove(-1)}>
           <ChevronLeft size={24} aria-hidden="true" />
@@ -135,7 +136,7 @@ function Calendar({
                 title={active ? `${count} reviews` : undefined}
                 aria-label={active ? `${key}: ${count} reviews` : key}
                 className={`flex size-10 items-center justify-center rounded-full text-base ${
-                  active ? 'bg-orange-400/30 font-semibold ring-2 ring-orange-400' : isToday ? 'font-semibold ring-1 ring-line' : ''
+                  active ? 'bg-coral font-extrabold text-white shadow-[0_3px_0_#C23030]' : isToday ? 'font-extrabold ring-2 ring-brand-400 text-link' : 'font-semibold'
                 }`}
               >
                 {day}
