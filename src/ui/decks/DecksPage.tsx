@@ -53,7 +53,7 @@ export function DecksPage() {
           title="Import deck"
           onClick={() => setDialog('import')}
         >
-          <Import size={26} aria-hidden="true" />
+          <Import size={24} aria-hidden="true" />
         </button>
         <button
           type="button"
