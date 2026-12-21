@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, MoreVertical, Plus, Search, Share2 } from 'lucide-react'
+import { ArrowLeft, MoreVertical, Plus, Search, Share2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { fetchDeckCards } from '../../data/cards'
@@ -128,7 +128,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
             <Search size={24} aria-hidden="true" />
           </button>
           <button type="button" className={ICON_BTN} aria-label={isNative ? 'Share CSV' : 'Export CSV'} disabled={busy} onClick={() => void exportCsv()}>
-            {isNative ? <Share2 size={24} aria-hidden="true" /> : <Download size={24} aria-hidden="true" />}
+            {isNative ? <Share2 size={24} aria-hidden="true" /> : <Upload size={24} aria-hidden="true" />}
           </button>
           <Link to={`/decks/${deck.id}/settings`} className={ICON_BTN} aria-label="Deck settings">
             <MoreVertical size={24} aria-hidden="true" />
