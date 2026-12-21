@@ -22,7 +22,7 @@ export function DripBuddy({ mood = 'busy', size = 88 }: { mood?: BuddyMood; size
   if (mood === 'happy' || mood === 'busy' || mood === 'cheer') {
     return (
       <Suspense fallback={<SvgBuddy mood={mood} size={size} />}>
-        <LottieMascot size={size} jump={mood === 'cheer'} />
+        <LottieMascot size={size} cheer={mood === 'cheer'} />
       </Suspense>
     )
   }
