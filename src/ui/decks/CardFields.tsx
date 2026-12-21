@@ -33,7 +33,7 @@ export function CardFields({ idPrefix, values, onChange, onSubmit, onCancel, pre
     }
   }
 
-  const area = `${input} min-h-24 resize-y font-mono text-sm leading-relaxed`
+  const area = `${input} min-h-24 resize-y font-card text-base leading-relaxed`
 
   return (
     <div className="space-y-3" onKeyDown={onKeyDown}>

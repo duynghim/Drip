@@ -211,7 +211,7 @@ function ImportCards({ target, onDone, onOpenDeck }: { target: ImportTarget; onD
         </div>
         <textarea
           id="import-text"
-          className={`${input} h-32 font-mono text-sm`}
+          className={`${input} h-32 font-card text-base`}
           placeholder={'front, back\nfront, back'}
           value={text}
           onChange={(e) => {
