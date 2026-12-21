@@ -45,7 +45,7 @@ export function DecksPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] md:p-0">
       <header className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-3xl font-bold">Decks</h1>
+        <h1 className="mr-auto text-3xl font-extrabold">Decks</h1>
         <button
           type="button"
           className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-brand-50 active:bg-brand-100"

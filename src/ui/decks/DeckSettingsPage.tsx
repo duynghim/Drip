@@ -213,7 +213,7 @@ function Settings({ deck }: { deck: Deck }) {
 }
 
 function Group({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-line overflow-hidden rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] px-2 ring-1 ring-line">{children}</ul>
+  return <ul className="divide-y divide-line overflow-hidden rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] px-2 ring-2 ring-line">{children}</ul>
 }
 
 function Row({

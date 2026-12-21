@@ -66,7 +66,7 @@ export function BackupSection() {
   }
 
   return (
-    <section className="space-y-4 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-1 ring-line">
+    <section className="space-y-4 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-2 ring-line">
       <h2 className="text-lg font-semibold">Backup</h2>
       <p className="text-sm text-ink-soft">
         {last ? `Last: ${last.toLocaleDateString('en-GB')}` : 'Never backed up'}

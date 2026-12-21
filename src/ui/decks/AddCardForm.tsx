@@ -38,7 +38,7 @@ export function AddCardForm({ deck, existing, inSheet = false }: { deck: Deck; e
   }
 
   return (
-    <section className={inSheet ? '' : 'rounded-sheet bg-card p-5 ring-1 ring-line xl:sticky xl:top-8'}>
+    <section className={inSheet ? '' : 'rounded-sheet bg-card p-5 ring-2 ring-line xl:sticky xl:top-8'}>
       <div className={`flex items-center gap-3 ${inSheet ? '-mt-14 mb-2 justify-end' : 'mb-4'}`}>
         {!inSheet && <h2 className="mr-auto text-lg font-semibold">Add card</h2>}
         <label className="flex min-h-12 items-center gap-2 text-sm text-ink-soft">

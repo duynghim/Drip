@@ -101,7 +101,7 @@ function DeckView({ deck, decks }: { deck: Deck; decks: Deck[] }) {
     <div className="mx-auto max-w-7xl pb-28 md:p-0">
       {searchOpen ? (
         <header className="sticky top-0 z-10 flex items-center gap-2 bg-surface px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 md:static">
-          <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand-500">
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-2 ring-line focus-within:ring-2 focus-within:ring-brand-500">
             <Search size={22} className="shrink-0 text-ink-soft" aria-hidden="true" />
             <input
               type="search"

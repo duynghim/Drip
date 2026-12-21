@@ -24,7 +24,7 @@ export function DeckSummary({ deck, counts }: { deck: Deck; counts: StatusCounts
   }, [cards, daily, deck.newPerDay, now])
 
   return (
-    <section className="rounded-[2rem] bg-card/95 px-5 pt-8 pb-6 text-center shadow-[var(--shadow-cloud)] ring-1 ring-line">
+    <section className="rounded-[2rem] bg-card/95 px-5 pt-8 pb-6 text-center shadow-[var(--shadow-cloud)] ring-2 ring-line">
       <p className="text-6xl font-bold tracking-tight" data-testid="deck-today">
         {today ?? '–'}
       </p>

@@ -12,7 +12,7 @@ export function ThemeSection() {
   const [choice, setChoice] = useState(getTheme)
 
   return (
-    <section className="space-y-4 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-1 ring-line">
+    <section className="space-y-4 rounded-sheet bg-card/95 shadow-[var(--shadow-cloud)] p-5 ring-2 ring-line">
       <h2 className="text-lg font-semibold">Appearance</h2>
       <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-2 rounded-full bg-brand-50 p-1.5">
         {OPTIONS.map(({ value, label, icon: Icon }) => (

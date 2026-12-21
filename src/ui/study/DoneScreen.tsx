@@ -55,14 +55,14 @@ export function DoneScreen({ stats, bestCombo = 0, waitingLabel, onStudyEarly }:
         initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-        className={waitingLabel ? 'flex size-28 items-center justify-center rounded-full bg-card text-link shadow-[var(--shadow-cloud)] ring-1 ring-line' : ''}
+        className={waitingLabel ? 'flex size-28 items-center justify-center rounded-full bg-card text-link shadow-[var(--shadow-cloud)] ring-2 ring-line' : ''}
         aria-hidden="true"
       >
         {waitingLabel ? <Hourglass size={52} /> : <DripBuddy mood={celebrating ? 'cheer' : 'happy'} size={132} />}
       </motion.div>
 
       <div>
-        <h1 className="text-3xl font-bold" data-testid="done-title">
+        <h1 className="text-3xl font-extrabold" data-testid="done-title">
           {waitingLabel ? 'Waiting for learning cards' : studied ? 'Lesson complete!' : 'Nothing to review'}
         </h1>
         {waitingLabel && <p className="mt-1 text-ink-soft">Next card in {waitingLabel}</p>}

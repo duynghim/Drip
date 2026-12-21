@@ -213,7 +213,7 @@ function Face({
       role="group"
       aria-label={label} // screen readers only; sighted users know which side is up
       aria-hidden={hidden}
-      className={`absolute inset-0 flex flex-col overflow-hidden rounded-sheet bg-card shadow-[var(--shadow-cloud)] ring-1 ring-line [backface-visibility:hidden] ${
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-sheet bg-card shadow-[var(--shadow-cloud)] ring-2 ring-line [backface-visibility:hidden] ${
         back ? '[transform:rotateY(180deg)]' : ''
       }`}
     >
