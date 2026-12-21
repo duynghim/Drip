@@ -7,17 +7,17 @@ import { GRADES } from '../../domain/scheduler'
 import type { Card, Grade } from '../../domain/types'
 import { CardMarkdown } from '../shared/CardMarkdown'
 import { tap } from '../shared/haptics'
+import { sfx } from '../shared/sound'
 
 const SWIPE_DISTANCE = 110 // px the card must travel before a release counts as an answer
 const SWIPE_VELOCITY = 600 // px/s: a quick flick also counts
 
-// Outlined, not filled: four solid colour blocks under the card were too heavy to look at every few seconds.
-// Text uses the *-ink shades so it stays >= 4.5:1 in both themes.
+// Chunky 3D buttons (see .btn-3d in index.css), one saturated colour per grade.
 const BUTTONS: Record<Grade, { label: string; cls: string }> = {
-  [Rating.Again]: { label: 'Again', cls: 'bg-card text-again-ink ring-2 ring-inset ring-again/60 active:bg-again/10' },
-  [Rating.Hard]: { label: 'Hard', cls: 'bg-card text-hard-ink ring-2 ring-inset ring-hard/60 active:bg-hard/10' },
-  [Rating.Good]: { label: 'Good', cls: 'bg-card text-good-ink ring-2 ring-inset ring-good/60 active:bg-good/10' },
-  [Rating.Easy]: { label: 'Easy', cls: 'bg-card text-easy-ink ring-2 ring-inset ring-easy/60 active:bg-easy/10' },
+  [Rating.Again]: { label: 'Again', cls: 'btn-3d-again' },
+  [Rating.Hard]: { label: 'Hard', cls: 'btn-3d-hard' },
+  [Rating.Good]: { label: 'Good', cls: 'btn-3d-good' },
+  [Rating.Easy]: { label: 'Easy', cls: 'btn-3d-easy' },
 }
 
 /** Which way the card leaves the screen for each answer. `custom` of AnimatePresence carries the grade. */
@@ -40,7 +40,7 @@ interface Props {
   accent: { bg: string; text: string } // deck colour classes
   card: Card
   scheduler: Scheduler
-  onAnswer: (grade: Grade, durationMs: number) => void
+  onAnswer: (grade: Grade, durationMs: number, nextLabel: string) => void
 }
 
 /**
@@ -70,12 +70,13 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
     if (!flipped || answered.current) return
     answered.current = true
     tap()
-    onAnswer(grade, Date.now() - shownAt)
+    onAnswer(grade, Date.now() - shownAt, labels[grade])
   }
 
   const flip = () => {
     if (flipped) return
     tap()
+    sfx.flip()
     setFlipped(true)
   }
 
@@ -161,7 +162,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
               key="grades"
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="grid grid-cols-4 gap-2.5"
+              className="grid grid-cols-4 gap-2.5 pb-1.5"
             >
               {GRADES.map((grade, i) => (
                 <button
@@ -169,10 +170,10 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
                   type="button"
                   onClick={() => answer(grade)}
                   aria-label={`${BUTTONS[grade].label}, ${labels[grade]}`}
-                  className={`flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-[28px] px-1 py-2 transition-transform active:scale-95 motion-reduce:active:scale-100 ${BUTTONS[grade].cls}`}
+                  className={`btn-3d ${BUTTONS[grade].cls} flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2`}
                 >
-                  <span className="text-base font-semibold">{BUTTONS[grade].label}</span>
-                  <span className="text-xs font-medium">{labels[grade]}</span>
+                  <span className="text-sm">{BUTTONS[grade].label}</span>
+                  <span className="text-xs font-bold normal-case tracking-normal opacity-90">{labels[grade]}</span>
                   <span className="sr-only">key {i + 1}</span>
                 </button>
               ))}
@@ -182,7 +183,7 @@ export function StudyCard({ accent, card, scheduler, onAnswer }: Props) {
               key="show"
               type="button"
               onClick={flip}
-              className="min-h-[72px] w-full rounded-full bg-brand-700 text-lg font-semibold text-white shadow-[0_10px_24px_rgb(37_120_200/0.3)] transition-transform active:scale-[0.97] active:bg-brand-800 motion-reduce:transition-none"
+              className="btn-3d btn-3d-primary mb-1.5 min-h-[68px] w-full rounded-2xl text-base"
             >
               Show answer
             </motion.button>

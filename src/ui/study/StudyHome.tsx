@@ -9,6 +9,7 @@ import { useDailyRange, useDecks, useStudyCards } from '../data/hooks'
 import { useStudyDay } from '../data/useStudyDay'
 import { isBackupOverdue } from '../shared/backupReminder'
 import { btn } from '../shared/classes'
+import { ProgressBar } from '../shared/ProgressBar'
 import { DeckBadge } from '../shared/DeckBadge'
 import { DripBuddy, type BuddyMood } from '../shared/DripBuddy'
 import { DripMark } from '../shared/DripMark'
@@ -167,21 +168,8 @@ function DeckTile({
         <p className="mt-0.5 text-sm text-ink-soft">
           {remaining === null ? 'Loading…' : remaining > 0 ? `${remaining} to review` : done > 0 ? `Done · ${done} reviewed` : 'Nothing due'}
         </p>
-        <div
-          className="mt-3 h-2 overflow-hidden rounded-full bg-brand-100"
-          role="progressbar"
-          aria-label={`Today's progress: ${deck.name}`}
-          aria-valuenow={Math.round((total === 0 ? 0 : done / total) * 100)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          {/* Fills from the left once per mount. scaleX runs on the compositor, so it stays at 60fps. */}
-          <motion.div
-            className={`h-full origin-left rounded-full ${color.bg}`}
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: total === 0 ? 0 : done / total }}
-            transition={{ type: 'spring', stiffness: 90, damping: 18, delay: 0.1 }}
-          />
+        <div className="mt-3">
+          <ProgressBar value={total === 0 ? 0 : done / total} fillClass={color.bg} height={12} label={`Today's progress: ${deck.name}`} delay={0.1} />
         </div>
       </div>
       {/* Only a deck with cards left gets the strong play affordance; the rest stay quiet */}

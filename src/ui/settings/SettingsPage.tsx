@@ -1,6 +1,7 @@
 import { AccountCard } from '../shared/AccountCard'
 import { BackupSection } from './BackupSection'
 import { ReminderSection } from './ReminderSection'
+import { SoundSection } from './SoundSection'
 import { ThemeSection } from './ThemeSection'
 
 export function SettingsPage() {
@@ -9,6 +10,7 @@ export function SettingsPage() {
       <h1 className="text-3xl font-bold">Settings</h1>
       <AccountCard />
       <ThemeSection />
+      <SoundSection />
       <ReminderSection />
       <BackupSection />
     </div>

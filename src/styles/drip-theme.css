@@ -7,8 +7,8 @@
   --color-brand-400: #62B6F2;
   --color-brand-500: #3EA3F0;
   --color-brand-600: #2F8BDC;
-  --color-brand-700: #2578C8; /* primary fill */
-  --color-brand-800: #1E65AC; /* pressed */
+  --color-brand-700: #1B78D8; /* primary fill */
+  --color-brand-800: #1259A6; /* 3D button edge */
   --color-brand-900: #174D82;
   --color-brand-950: #0F3254;
 
@@ -22,22 +22,22 @@
   --color-warn:       #B45309; /* warning text; the 'hard' fill is too dark for text in dark mode */
   --color-surface:    #DFF5FE; /* bottom of the sky gradient, see --sky-gradient */
   --color-card:       #FFFFFF;
-  --color-coral:     #FF5A66; /* accent: streak flame, wordmark gradient end */
+  --color-coral:     #FF4B4B; /* accent: streak flame, wordmark gradient end */
   --color-coral-soft: #FF8A8F;
   --sky-gradient: linear-gradient(#BDE9FB, #DFF5FE 55%);
-  --shadow-cloud: 0 8px 24px rgb(62 163 240 / 0.16);
+  --shadow-cloud: 0 4px 0 #BFDDF1; /* chunky bottom edge instead of a soft blur */
 
   --color-night:      #0B1226;
   --color-night-card: #16203D;
 
   /* rating buttons */
   /* Noji-style rating colours. All four take white text (>= 4.5:1) */
-  --color-again: #E11D48;
+  --color-again: #E5383B;
   --color-hard:  #B45309;
-  --color-good:  #047857;
-  --color-easy:  #2578C8;
+  --color-good:  #0E8F55;
+  --color-easy:  #1B78D8;
   /* "Mastered" is a reward, not a rating: bright fresh green (3.3:1 on white, enough for icons and bars) */
-  --color-mastered: #16A34A;
+  --color-mastered: #22B14C;
   /* text on the tonal (tinted) grade buttons: >= 4.5:1 on a 12% tint */
   --color-again-ink: #BE123C;
   --color-hard-ink:  #92400E;
@@ -78,7 +78,7 @@
     --color-brand-600: #2F8BDC;
     --color-drop-soft: #17304C;
     --sky-gradient: none;
-    --shadow-cloud: none;
+    --shadow-cloud: 0 4px 0 #071120;
     --color-warn: #FBBF24;
     --color-again-ink: #FDA4AF;
     --color-hard-ink: #FCD34D;
@@ -102,7 +102,7 @@
     --color-brand-600: #2F8BDC;
     --color-drop-soft: #17304C;
     --sky-gradient: none;
-    --shadow-cloud: none;
+    --shadow-cloud: 0 4px 0 #071120;
     --color-warn: #FBBF24;
     --color-again-ink: #FDA4AF;
     --color-hard-ink: #FCD34D;

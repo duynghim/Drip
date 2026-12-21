@@ -1,6 +1,6 @@
 import { Undo2, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { answerCard, undoAnswer, type AnsweredCard } from '../../data/study'
 import { buildQueue, mergeQueues } from '../../domain/queue'
@@ -10,7 +10,10 @@ import type { Card, Deck, Grade } from '../../domain/types'
 import { useUser } from '../auth/useAuth'
 import { useDailyRange, useMultiStudyCards, useScheduler } from '../data/hooks'
 import { DECK_COLORS, type DeckColor } from '../shared/deckColors'
-import { tap } from '../shared/haptics'
+import { failure, success, tap } from '../shared/haptics'
+import { ProgressBar } from '../shared/ProgressBar'
+import { sfx } from '../shared/sound'
+import { AnswerSheet, type Feedback } from './AnswerSheet'
 import { ErrorState, Skeleton } from '../shared/states'
 import { DoneScreen } from './DoneScreen'
 import { StudyCard } from './StudyCard'
@@ -42,6 +45,11 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
   const [undoCount, setUndoCount] = useState(0)
   // Bumped on every answer/undo so a card re-shown after undo is a fresh component, never the exiting one revived
   const [slot, setSlot] = useState(0)
+  const reduceMotion = useReducedMotion() ?? false
+  // Result sheet after an answer: the answered card stays on screen until it is dismissed (button, key or timer)
+  const [feedback, setFeedback] = useState<(Feedback & { card: Card }) | null>(null)
+  const [combo, setCombo] = useState(0)
+  const [bestCombo, setBestCombo] = useState(0)
 
   const queue = useMemo(() => {
     if (cards.status !== 'ready' || daily.status !== 'ready') return null
@@ -58,17 +66,35 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
     )
   }, [cards, daily, decks, now, aheadMs])
 
-  const current = pinned ?? queue?.cards[0] ?? null
+  const current = feedback?.card ?? pinned ?? queue?.cards[0] ?? null
 
-  function handleAnswer(grade: Grade, durationMs: number) {
+  const dismiss = useCallback(() => {
+    setFeedback((f) => {
+      if (f) setExitGrade(f.grade)
+      return null
+    })
+    setSlot((n) => n + 1)
+  }, [])
+
+  function handleAnswer(grade: Grade, durationMs: number, nextLabel: string) {
     if (!current) return
     const result = answerCard(uid, scheduler, current, grade, durationMs)
     history.current.push({ previous: current, answered: result.value, grade, durationMs })
     setUndoCount(history.current.length)
     setStats((s) => addAnswer(s, grade, durationMs))
-    setExitGrade(grade)
     setPinned(null)
-    setSlot((n) => n + 1)
+    const good = (grade >= 3)
+    const nextCombo = grade === 1 ? 0 : combo + 1
+    setCombo(nextCombo)
+    setBestCombo((b) => Math.max(b, nextCombo))
+    if (good) {
+      success()
+      sfx.right(grade === 4 ? 1 : 0)
+    } else {
+      failure()
+      sfx.wrong()
+    }
+    setFeedback({ grade, nextLabel, combo: nextCombo, card: current })
   }
 
   function handleUndo() {
@@ -79,9 +105,27 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
     setUndoCount(history.current.length)
     setStats((s) => removeAnswer(s, last.grade, last.durationMs))
     setExitGrade(null)
+    setFeedback(null)
+    setCombo(0)
     setPinned(last.previous)
     setSlot((n) => n + 1)
   }
+
+  useEffect(() => {
+    if (!feedback) return
+    const t = setTimeout(dismiss, 1500)
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        dismiss()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [feedback, dismiss])
 
   const undoRef = useRef(handleUndo)
   useEffect(() => {
@@ -107,17 +151,14 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
   const waitMs = queue?.nextLearningAt ? Math.max(0, queue.nextLearningAt.getTime() - now.getTime() - aheadMs) : 0
 
   return (
-    <div className="mx-auto flex h-dvh max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div className="relative mx-auto flex h-dvh max-w-xl flex-col pt-[env(safe-area-inset-top)] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-2 px-2 py-2">
         <Link to="/" aria-label="Exit" className="flex size-12 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50 active:bg-brand-100">
           <X size={26} aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
           <p className="truncate text-center text-sm font-medium">{title}</p>
-          <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-            {/* scaleX instead of width: animates on the compositor, springs a little past each step */}
-            <motion.div className={`h-full origin-left rounded-full ${accent.bg}`} initial={false} animate={{ scaleX: progress }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} />
-          </div>
+          <div className="mt-1.5"><ProgressBar value={progress} fillClass={accent.bg} label="Session progress" /></div>
         </div>
         <button
           type="button"
@@ -141,7 +182,12 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
           </p>
           {/* Only the current card is mounted; the key resets flip state and timer for every new card or review */}
           <AnimatePresence mode="popLayout" custom={exitGrade} initial={false}>
-            <motion.div key={`${current.id}:${slot}`} className="flex min-h-0 flex-1 flex-col">
+            <motion.div
+              key={`${current.id}:${slot}`}
+              className="flex min-h-0 flex-1 flex-col"
+              animate={feedback && !reduceMotion ? ((feedback.grade >= 3) ? { scale: [1, 1.05, 0.98, 1] } : { x: [0, -14, 12, -9, 6, -3, 0] }) : { scale: 1, x: 0 }}
+              transition={{ duration: 0.45 }}
+            >
               <StudyCard accent={accent} card={current} scheduler={scheduler} onAnswer={handleAnswer} />
             </motion.div>
           </AnimatePresence>
@@ -149,10 +195,12 @@ export function StudySession({ decks, title, color }: { decks: Deck[]; title: st
       ) : (
         <DoneScreen
           stats={stats}
+          bestCombo={bestCombo}
           waitingLabel={queue.nextLearningAt ? formatInterval(waitMs) : null}
           onStudyEarly={queue.nextLearningAt ? () => setAheadMs((a) => a + waitMs + 1000) : undefined}
         />
       )}
+      <AnimatePresence>{feedback && <AnswerSheet feedback={feedback} onContinue={dismiss} />}</AnimatePresence>
     </div>
   )
 }
